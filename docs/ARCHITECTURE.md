@@ -115,6 +115,19 @@ Performance today: a game year with every nation's AI takes about 0.9-1.1 s head
 (roughly 1.5-2 ms per day), well inside the 40 days per second of the fastest speed. Speed 5 runs 40 days per
 second, capped at 10 days per frame so a slow frame can't snowball.
 
+## User interface (`src/ui`)
+
+* `UiTheme` holds the palette, fonts (`assets/fonts`, OFL) and every shared widget: generated
+  gradient frames (`frame()`), buttons, sections, bars, flags (`flag_texture()`), icon buttons.
+  Change the look there, not in individual panels.
+* `Icons` draws vector icons at runtime from signed-distance shapes and caches them:
+  `Icons.tex("coins", 18, color)`. Add an icon as one `match` branch; buildings.json names icons.
+* Layout (`main.gd`): top bar, icon menu (`MenuRibbon`, F1-F12) and alerts (`AlertBar`) at the
+  top; the nation screen (`CountryWindow`) and province view share the left side and close each
+  other; outliner on the right; minimap and map modes (`MapmodeBar` + `Minimap`) bottom right;
+  army panel bottom left; news feed bottom centre. `PANEL_TOP` sets where left panels start.
+* Alerts are rules in `AlertBar._collect()`: each returns an icon, colour, tooltip and action.
+
 ## Map rendering (`src/map`)
 
 * `data/map/provinces.png` stores a **province id per pixel** (red + green×256). It is loaded

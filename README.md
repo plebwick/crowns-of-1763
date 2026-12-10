@@ -4,12 +4,15 @@ An original desktop grand strategy game that starts on **16 February 1763**, the
 Seven Years' War ends, and runs into the Napoleonic era. History is a starting point rather than a
 script: nothing is railroaded.
 
-Version 0.4 has the world map (3,646 provinces, 349 sea zones, 116 nations in their 1763
+Version 0.5 has the world map (3,646 provinces, 349 sea zones, 116 nations in their 1763
 borders), province terrain, culture, religion and development, an economy with buildings, armies
 and navies with generals and admirals, supply and attrition, war, sieges and peace treaties,
 alliances and subjects, rulers, advisors, stability, prestige, power points, technology, idea
 groups and national ideas, events and decisions of the era, an AI that wages its own wars, and a
-full nation screen (a few tabs are still placeholders for later systems). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+full nation screen (a few tabs are still placeholders for later systems). Version 0.5 gives it a
+new look: a painted-style map with animated water, curved country names, a framed dark-and-gold
+interface with vector icons, a left-docked nation screen and province view, alert icons, a
+minimap and hover cards. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Run it
 
@@ -28,7 +31,7 @@ The first import takes a few seconds while Godot scans the project.
 | Select a province | left click |
 | Select an army or fleet | left click its counter (shift-click to add more) |
 | Move the selection | right click a province or sea zone |
-| Nation screen | click the buttons under the top bar, or C (court), T (economy), M (military), L (diplomacy) |
+| Nation screen | icon menu under the top bar, or F1 Court, F2 Government, F3 Economy, F4 Trade, F5 Technology, F6 Ideas, F7 Military, F8 Diplomacy, F9 Religion, F10 Subjects, F11 Decisions, F12 Ledger (press again to close); also C, T, M, L |
 | Recruit | select one of your provinces; ships need a port |
 | Build | select one of your provinces and press Build in the Buildings section |
 | Ideas, advisors, decisions | Ideas, Court and Decisions buttons under the top bar |
@@ -36,9 +39,11 @@ The first import takes a few seconds while Godot scans the project.
 | War and peace | open a foreign nation (click its name in a province) and use the Diplomacy tab |
 | Pause / resume | Space |
 | Game speed | `+` / `-`, or the buttons in the top bar |
-| Map modes | F1 Political, F2 Diplomatic, F3 Terrain, F4 Development, F5 Culture, F6 Religion, F7 Provinces |
+| Map modes | 1 Political, 2 Diplomatic, 3 Terrain, 4 Development, 5 Culture, 6 Religion, 7 Provinces, or the buttons under the minimap |
+| Look elsewhere | click or drag on the minimap |
+| Alerts | round icons at the top centre; click one to go to the problem |
 | Jump to your capital | Home |
-| Quicksave | F9 (or from the Esc menu) |
+| Quicksave | Ctrl+S (or from the Esc menu) |
 | Menu | Esc |
 
 ## Layout

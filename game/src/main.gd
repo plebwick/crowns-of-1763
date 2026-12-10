@@ -2,6 +2,9 @@ extends Node
 ## Root of the game scene: builds the map, camera and UI, and wires the game
 ## flow (main menu -> country selection -> playing) together.
 
+## Top edge of the left-hand panels (below the top bar and the menu row).
+const PANEL_TOP := 112
+
 var map_view: MapView
 var camera: MapCamera
 var ui: CanvasLayer
@@ -22,6 +25,8 @@ var feed: MessageFeed
 var peace_window: PeaceWindow
 var peace_popup: PeaceOfferPopup
 var event_popup: EventPopup
+var alerts: AlertBar
+var vignette: TextureRect
 var _loading: Label
 
 
@@ -60,21 +65,52 @@ func _build() -> void:
 	camera.make_current()
 	camera.setup(map_view)
 
+	vignette = TextureRect.new()
+	vignette.texture = UiTheme.vignette_texture()
+	vignette.stretch_mode = TextureRect.STRETCH_SCALE
+	vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(vignette)
 	top_bar = TopBar.new()
 	root.add_child(top_bar)
+	ribbon = MenuRibbon.new()
+	root.add_child(UiTheme.dock(ribbon, BoxContainer.ALIGNMENT_BEGIN, BoxContainer.ALIGNMENT_BEGIN, 8, PANEL_TOP - 56))
+	alerts = AlertBar.new()
+	root.add_child(UiTheme.dock(alerts, BoxContainer.ALIGNMENT_CENTER, BoxContainer.ALIGNMENT_BEGIN, 8, 60))
+	army_panel = ArmyPanel.new()
+	root.add_child(UiTheme.dock(army_panel, BoxContainer.ALIGNMENT_BEGIN, BoxContainer.ALIGNMENT_END, 8))
 	province_panel = ProvincePanel.new()
 	province_panel.world = Game.world
-	root.add_child(UiTheme.dock(province_panel, BoxContainer.ALIGNMENT_BEGIN, BoxContainer.ALIGNMENT_END))
-	army_panel = ArmyPanel.new()
-	root.add_child(UiTheme.dock(army_panel, BoxContainer.ALIGNMENT_BEGIN, BoxContainer.ALIGNMENT_END))
-	ribbon = MenuRibbon.new()
-	root.add_child(UiTheme.dock(ribbon, BoxContainer.ALIGNMENT_BEGIN, BoxContainer.ALIGNMENT_BEGIN, 8, 58))
+	root.add_child(UiTheme.dock(province_panel, BoxContainer.ALIGNMENT_BEGIN, BoxContainer.ALIGNMENT_BEGIN, 8, PANEL_TOP))
 	outliner = Outliner.new()
-	root.add_child(UiTheme.dock(outliner, BoxContainer.ALIGNMENT_END, BoxContainer.ALIGNMENT_BEGIN, 8, 58))
+	root.add_child(UiTheme.dock(outliner, BoxContainer.ALIGNMENT_END, BoxContainer.ALIGNMENT_BEGIN, 8, 60))
 	feed = MessageFeed.new()
 	root.add_child(UiTheme.dock(feed, BoxContainer.ALIGNMENT_CENTER, BoxContainer.ALIGNMENT_END, 16))
+	# the nation screen fills the left side of the screen below the menu, as
+	# in most grand strategy games, and never overlaps the province view
 	country_window = CountryWindow.new()
-	root.add_child(UiTheme.dock(country_window, BoxContainer.ALIGNMENT_CENTER, BoxContainer.ALIGNMENT_CENTER))
+	var cw_dock := MarginContainer.new()
+	cw_dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cw_dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right", "bottom"]:
+		cw_dock.add_theme_constant_override("margin_" + side, 8)
+	cw_dock.add_theme_constant_override("margin_top", PANEL_TOP)
+	var cw_row := HBoxContainer.new()
+	cw_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cw_dock.add_child(cw_row)
+	cw_row.add_child(country_window)
+	root.add_child(cw_dock)
+	country_window.visibility_changed.connect(func() -> void:
+		if country_window.visible:
+			if province_panel.visible:
+				Events.province_selected.emit(0)
+			army_panel.modulate.a = 0.0
+		else:
+			army_panel.modulate.a = 1.0)
+	Events.province_selected.connect(func(pid: int) -> void:
+		if pid != 0 and country_window.visible:
+			country_window.hide())
 	peace_window = PeaceWindow.new()
 	root.add_child(UiTheme.dock(peace_window, BoxContainer.ALIGNMENT_CENTER, BoxContainer.ALIGNMENT_CENTER))
 	peace_popup = PeaceOfferPopup.new()
@@ -84,7 +120,10 @@ func _build() -> void:
 	map_view.units.military = Game.military()
 	Events.world_loaded.connect(func() -> void: map_view.units.military = Game.military())
 	mapmode_bar = MapmodeBar.new()
-	root.add_child(UiTheme.dock(mapmode_bar, BoxContainer.ALIGNMENT_END, BoxContainer.ALIGNMENT_END))
+	root.add_child(UiTheme.dock(mapmode_bar, BoxContainer.ALIGNMENT_END, BoxContainer.ALIGNMENT_END, 8))
+	mapmode_bar.minimap.world = Game.world
+	mapmode_bar.minimap.camera = camera
+	Events.world_loaded.connect(func() -> void: mapmode_bar.minimap.world = Game.world)
 	tooltip = HoverTooltip.new()
 	tooltip.world = Game.world
 	root.add_child(tooltip)
@@ -143,7 +182,7 @@ func _show_main_menu() -> void:
 
 
 func _game_panels() -> Array[Control]:
-	return [top_bar, province_panel, army_panel, ribbon, outliner, feed, country_window, peace_window, peace_popup]
+	return [top_bar, province_panel, army_panel, ribbon, alerts, outliner, feed, country_window, peace_window, peace_popup]
 
 
 func _show_game_ui() -> void:
@@ -151,6 +190,8 @@ func _show_game_ui() -> void:
 	top_bar.refresh()
 	mapmode_bar.show()
 	ribbon.show()
+	alerts.show()
+	alerts.refresh()
 	outliner.show()
 
 
@@ -278,24 +319,27 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				else:
 					pause_menu.visible = not pause_menu.visible
 					Clock.set_paused(true)
-			KEY_F9:
-				_on_save()
+			KEY_S:
+				if event.ctrl_pressed or event.meta_pressed:
+					_on_quicksave()
 			KEY_T:
-				if not camera._text_input_focused():
-					_toggle_window("economy")
+				_toggle_window("economy")
 			KEY_L:
 				_toggle_window("diplomacy")
 			KEY_M:
 				_toggle_window("military")
 			KEY_C:
 				_toggle_window("court")
+			_:
+				if k >= KEY_F1 and k <= KEY_F12 and not pause_menu.visible:
+					ribbon.handle_key(k)
 			KEY_HOME:
 				var c := Game.player_country()
 				if c and c.capital:
 					camera.focus_on(Game.world.get_province(c.capital).center)
 	if Game.state in [Game.State.PLAYING, Game.State.COUNTRY_SELECT]:
-		if k >= KEY_F1 and k < KEY_F1 + MapModes.ALL.size():
-			Events.mapmode_changed.emit(MapModes.ALL[k - KEY_F1])
+		if k >= KEY_1 and k < KEY_1 + MapModes.ALL.size() and not camera._text_input_focused():
+			Events.mapmode_changed.emit(MapModes.ALL[k - KEY_1])
 	if Game.state == Game.State.COUNTRY_SELECT and k == KEY_ESCAPE:
 		_show_main_menu()
 
@@ -303,8 +347,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _toggle_window(tab: String) -> void:
 	if camera._text_input_focused() or Game.player < 0:
 		return
-	if country_window.visible and country_window.country == Game.player and \
-			CountryWindow.TABS[country_window._tabs.current_tab] == tab:
-		country_window.hide()
-	else:
-		country_window.open(Game.player, tab)
+	ribbon.open_tab(tab)
+
+
+func _on_quicksave() -> void:
+	var err := Game.save_game()
+	Game.world.message.emit(Game.player, "Game saved." if err == OK else "Save failed: %s" % error_string(err), &"system")

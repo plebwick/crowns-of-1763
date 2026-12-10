@@ -149,7 +149,7 @@ func _on_country_highlighted(country_index: int) -> void:
 ## Called by the camera whenever zoom changes.
 func on_zoom_changed(zoom: float) -> void:
 	# fade internal province borders when zoomed far out
-	_material.set_shader_parameter("province_border_strength", clampf((zoom - 0.12) * 2.0, 0.0, 0.6))
+	_material.set_shader_parameter("province_border_strength", clampf((zoom - 0.28) * 1.4, 0.0, 0.55))
 	_material.set_shader_parameter("sea_border_strength", clampf((zoom - 0.2) * 0.5, 0.0, 0.18))
 	_labels.set_zoom(zoom)
 	if units:

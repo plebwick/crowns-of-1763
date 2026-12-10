@@ -24,27 +24,69 @@ var _pages := {}          # tab id -> VBoxContainer
 var _title: Label
 var _swatch: ColorRect
 var _economy_panel: EconomyPanel
+var _flag: TextureRect
+var _subtitle: Label
+var _tab_buttons := {}
+
+const TAB_ICONS := {
+	"court": "crown", "government": "pillar", "economy": "coins", "trade": "ship",
+	"technology": "gear", "ideas": "bulb", "military": "swords", "diplomacy": "letter",
+	"religion": "sun", "subjects": "shields", "decisions": "seal_scroll", "ledger": "bars",
+}
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(980, 700)
+	# docked on the left of the screen below the menu, full height (set by main)
+	custom_minimum_size = Vector2(780, 0)
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	add_child(box)
+	# header: shield, name, government line, close
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
-	_swatch = UiTheme.color_swatch(Color.GRAY, Vector2(28, 28))
-	_swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_flag = TextureRect.new()
+	_flag.custom_minimum_size = Vector2(52, 52)
+	_flag.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	head.add_child(_flag)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 0)
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title = UiTheme.title_label("", 26)
+	tv.add_child(_title)
+	_subtitle = UiTheme.dim_label("", 13)
+	tv.add_child(_subtitle)
+	head.add_child(tv)
+	_swatch = UiTheme.color_swatch(Color.GRAY, Vector2(0, 0))
+	_swatch.visible = false
 	head.add_child(_swatch)
-	_title = UiTheme.title_label("", 24)
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(_title)
-	head.add_child(UiTheme.button("✕", hide, "Close (Esc)"))
+	var close := UiTheme.close_button(hide)
+	close.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	head.add_child(close)
 	box.add_child(head)
+	# icon tab strip (the TabContainer's own tabs are hidden)
+	var strip := GridContainer.new()
+	strip.columns = 6
+	strip.add_theme_constant_override("h_separation", 4)
+	strip.add_theme_constant_override("v_separation", 4)
+	box.add_child(strip)
+	for id in TABS:
+		var b := Button.new()
+		b.text = TAB_LABELS[id]
+		b.icon = Icons.tex(TAB_ICONS[id], 18, Color("#e6d6ae"))
+		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 13)
+		var tab_id: String = id
+		b.pressed.connect(func() -> void: _tabs.current_tab = TABS.find(tab_id))
+		strip.add_child(b)
+		_tab_buttons[id] = b
 
 	_tabs = TabContainer.new()
+	_tabs.tabs_visible = false
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_tabs.add_theme_font_size_override("font_size", 13)
 	_tabs.tab_changed.connect(func(_i: int) -> void: refresh())
 	box.add_child(_tabs)
 	for id in TABS:
@@ -91,9 +133,14 @@ func refresh() -> void:
 	if not is_visible_in_tree() or country < 0 or Game.world == null:
 		return
 	var c := Game.world.countries[country]
-	_title.text = c.name + ("" if _mine() else "  (foreign nation)")
-	_swatch.color = c.color
+	_title.text = c.name
+	_flag.texture = UiTheme.flag_texture(c.color, 52)
+	var realm := Game.realm()
+	_subtitle.text = "%s  ·  %s  ·  %s%s" % [_rank(c), c.government_label(), realm.rulers[country]["name"] if realm else "",
+		"" if _mine() else "  ·  foreign nation"]
 	var id := _current()
+	for t: String in _tab_buttons:
+		_tab_buttons[t].set_pressed_no_signal(t == id)
 	var page: VBoxContainer = _pages[id]
 	if id == "economy" and _mine():
 		if _economy_panel == null:

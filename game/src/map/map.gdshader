@@ -22,10 +22,11 @@ uniform int hovered_id = -1;
 uniform int selected_id = -1;
 uniform int highlight_owner = -1;  // country index + 1, or -1
 uniform float province_border_strength : hint_range(0.0, 1.0) = 0.6;
+uniform float country_band_strength : hint_range(0.0, 1.0) = 0.55;
 
-uniform vec4 water_deep : source_color = vec4(0.11, 0.20, 0.31, 1.0);
-uniform vec4 water_shallow : source_color = vec4(0.27, 0.42, 0.52, 1.0);
-uniform vec4 coast_color : source_color = vec4(0.10, 0.12, 0.13, 1.0);
+uniform vec4 water_deep : source_color = vec4(0.075, 0.16, 0.26, 1.0);
+uniform vec4 water_shallow : source_color = vec4(0.22, 0.42, 0.50, 1.0);
+uniform vec4 coast_color : source_color = vec4(0.07, 0.09, 0.10, 1.0);
 uniform vec4 country_border_color : source_color = vec4(0.09, 0.07, 0.06, 1.0);
 uniform vec4 select_color : source_color = vec4(1.0, 0.86, 0.42, 1.0);
 
@@ -48,15 +49,43 @@ int controller_of(int id) {
 	return int(o.b * 255.0 + 0.5) + int(o.a * 255.0 + 0.5) * 256;
 }
 
-// Cheap value noise for a subtle paper texture on land.
+// Cheap value noise for paper grain and water ripples.
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash(i);
+	float b = hash(i + vec2(1.0, 0.0));
+	float c = hash(i + vec2(0.0, 1.0));
+	float d = hash(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.5;
+	for (int i = 0; i < 4; i++) {
+		v += vnoise(p) * a;
+		p *= 2.03;
+		a *= 0.5;
+	}
+	return v;
+}
+
+bool is_water(int id) {
+	return id == 0 || id >= sea_start;
+}
+
 void fragment() {
 	vec2 uv = UV;
-	vec2 texel = 1.0 / vec2(textureSize(id_map, 0));
+	vec2 tsize = vec2(textureSize(id_map, 0));
+	vec2 texel = 1.0 / tsize;
 	vec2 d = max(fwidth(uv), texel);
+	vec2 mp = uv * tsize;   // map pixel coordinates
 
 	int id = id_at(uv);
 	int n0 = id_at(uv + vec2(d.x, 0.0));
@@ -64,27 +93,34 @@ void fragment() {
 	int n2 = id_at(uv + vec2(0.0, d.y));
 	int n3 = id_at(uv - vec2(0.0, d.y));
 
-	if (id == 0 || id >= sea_start) {
+	if (is_water(id)) {
 		float w = texture(water_map, uv).r;
-		vec3 col = mix(water_shallow.rgb, water_deep.rgb, smoothstep(0.0, 0.55, w));
-		// faint wave texture
-		col *= 0.97 + 0.03 * sin((uv.x * 900.0 + uv.y * 400.0) + w * 40.0);
+		// deep ocean to shallow shelf, with a lighter band right at the coast
+		vec3 col = mix(water_shallow.rgb, water_deep.rgb, smoothstep(0.0, 0.6, w));
+		col = mix(col, water_shallow.rgb * 1.25, (1.0 - smoothstep(0.0, 0.06, w)) * 0.5);
+		// slow drifting ripples and large-scale colour variation
+		float t = TIME * 0.015;
+		float r1 = fbm(mp * 0.0035 + vec2(t, t * 0.6));
+		float r2 = fbm(mp * 0.06 - vec2(t * 1.7, -t));
+		col *= 0.95 + 0.06 * r1 + 0.035 * r2;
+		// polar seas a little colder and darker
+		float lat = abs(uv.y - 0.45) * 2.0;
+		col = mix(col, col * vec3(0.85, 0.92, 1.0), smoothstep(0.6, 1.0, lat));
 		bool coast = false;
 		bool sea_edge = false;
 		int ns[4] = int[](n0, n1, n2, n3);
 		for (int i = 0; i < 4; i++) {
-			if (ns[i] != 0 && ns[i] < sea_start) {
+			if (!is_water(ns[i])) {
 				coast = true;
 			} else if (ns[i] != id) {
 				sea_edge = true;
 			}
 		}
 		if (id != 0) {
-			// the LUT alpha tints sea zones (e.g. naval map modes); 0 = untinted
 			vec4 tint = texelFetch(color_lut, lut_pos(id), 0);
 			col = mix(col, tint.rgb, tint.a);
 			if (id == hovered_id) {
-				col = mix(col, vec3(1.0), 0.12);
+				col = mix(col, vec3(1.0), 0.10);
 			}
 			if (id == selected_id) {
 				col = mix(col, select_color.rgb, 0.15);
@@ -95,29 +131,49 @@ void fragment() {
 			}
 		}
 		if (coast) {
-			col = mix(col, coast_color.rgb, 0.75);
+			col = mix(col, coast_color.rgb, 0.8);
 		}
 		COLOR = vec4(col, 1.0);
 	} else {
 		vec3 col = texelFetch(color_lut, lut_pos(id), 0).rgb;
 		int own = owner_of(id);
-		float grain = hash(floor(uv / texel));
-		col *= 0.96 + 0.05 * grain;
+		// watercolour wash: soft large-scale variation plus fine paper grain
+		float wash = fbm(mp * 0.02);
+		col *= 0.93 + 0.12 * wash;
+		col *= 0.97 + 0.04 * hash(floor(mp));
 		float relief = texture(relief_map, uv).r;
-		col *= clamp(1.0 + (relief - 0.5) * relief_strength, 0.55, 1.25);
+		col *= clamp(1.0 + (relief - 0.5) * relief_strength, 0.55, 1.3);
 
 		bool province_edge = false;
 		bool country_edge = false;
+		bool coast_edge = false;
 		int ns[4] = int[](n0, n1, n2, n3);
 		for (int i = 0; i < 4; i++) {
 			int n = ns[i];
 			if (n != id) {
-				if (n == 0 || n >= sea_start) {
-					country_edge = true;
+				if (is_water(n)) {
+					coast_edge = true;
 				} else {
 					province_edge = true;
 					if (owner_of(n) != own) {
 						country_edge = true;
+					}
+				}
+			}
+		}
+		// a band inside each realm's frontier, a few screen pixels wide
+		float band = 0.0;
+		if (!country_edge) {
+			for (int k = 2; k <= 4; k++) {
+				float s = float(k);
+				int m0 = id_at(uv + vec2(d.x * s, 0.0));
+				int m1 = id_at(uv - vec2(d.x * s, 0.0));
+				int m2 = id_at(uv + vec2(0.0, d.y * s));
+				int m3 = id_at(uv - vec2(0.0, d.y * s));
+				int ms[4] = int[](m0, m1, m2, m3);
+				for (int i = 0; i < 4; i++) {
+					if (!is_water(ms[i]) && ms[i] != id && owner_of(ms[i]) != own) {
+						band = max(band, 1.0 - (s - 2.0) / 3.0);
 					}
 				}
 			}
@@ -142,16 +198,20 @@ void fragment() {
 			}
 		}
 		if (id == hovered_id) {
-			col = mix(col, vec3(1.0), 0.22);
+			col = mix(col, vec3(1.0), 0.2);
 		}
-		if (province_edge) {
-			col = mix(col, col * 0.45, province_border_strength);
+		col = mix(col, col * 0.62, band * country_band_strength);
+		if (province_edge && !country_edge) {
+			col = mix(col, col * 0.5, province_border_strength);
 		}
 		if (country_edge) {
-			col = mix(col, country_border_color.rgb, 0.85);
+			col = mix(col, country_border_color.rgb, 0.88);
+		}
+		if (coast_edge) {
+			col = mix(col, coast_color.rgb, 0.7);
 		}
 		if (id == selected_id) {
-			col = (province_edge || country_edge) ? select_color.rgb : mix(col, select_color.rgb, 0.18);
+			col = (province_edge || country_edge || coast_edge) ? select_color.rgb : mix(col, select_color.rgb, 0.16);
 		}
 		COLOR = vec4(col, 1.0);
 	}

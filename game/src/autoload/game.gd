@@ -90,12 +90,18 @@ func save_game(path := QUICKSAVE) -> Error:
 		if p.owner != Province.NO_OWNER:
 			owners[p.key] = world.countries[p.owner].tag
 		pstate[p.key] = DataLoader.province_state(world, p)
+	# capitals move when they are lost, so they are part of the save
+	var capitals := {}
+	for c in world.countries:
+		if c.capital:
+			capitals[c.tag] = world.provinces[c.capital].key
 	var data := {
 		"version": SAVE_VERSION,
 		"scenario": scenario_path,
 		"date": world.date.to_iso(),
 		"player": world.countries[player].tag if player >= 0 else "",
 		"owners": owners,
+		"capitals": capitals,
 		"provinces": pstate,
 		"systems": simulation.save_state(),
 	}
@@ -132,6 +138,12 @@ func load_game(path := QUICKSAVE) -> Error:
 		if pid:
 			DataLoader.apply_province_state(world, world.provinces[pid], pstate[key])
 	world.rebuild_country_index()
+	var capitals: Dictionary = data.get("capitals", {})
+	for c in world.countries:
+		if capitals.has(c.tag):
+			c.capital = world.key_to_id.get(capitals[c.tag], c.capital)
+		if c.capital and not c.provinces.has(c.capital):
+			world._move_capital(c)
 	world.date = GameDate.parse(data["date"])
 	_make_simulation()
 	simulation.load_state(data.get("systems", {}))

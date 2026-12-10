@@ -9,6 +9,8 @@ var _status: Label
 var _body: VBoxContainer
 var _buttons: HFlowContainer
 var _ids: Array[int] = []
+var _flag: TextureRect
+var _units: HBoxContainer
 
 
 func _ready() -> void:
@@ -17,13 +19,29 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 6)
 	add_child(box)
 	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	_flag = TextureRect.new()
+	_flag.custom_minimum_size = Vector2(40, 40)
+	_flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	head.add_child(_flag)
+	var names := VBoxContainer.new()
+	names.add_theme_constant_override("separation", 0)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title = UiTheme.title_label("", 21)
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(_title)
-	head.add_child(UiTheme.button("✕", func() -> void: Game.select_armies([]), "Deselect (Esc)"))
+	names.add_child(_title)
+	_owner = UiTheme.dim_label("", 13)
+	names.add_child(_owner)
+	head.add_child(names)
+	var close := UiTheme.close_button(func() -> void: Game.select_armies([]))
+	close.tooltip_text = "Deselect (Esc)"
+	close.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	head.add_child(close)
 	box.add_child(head)
-	_owner = UiTheme.dim_label("", 14)
-	box.add_child(_owner)
+	# unit composition as icon tiles
+	_units = HBoxContainer.new()
+	_units.add_theme_constant_override("separation", 6)
+	box.add_child(_units)
 	_status = UiTheme.label("", 15)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(330, 0)
@@ -71,7 +89,9 @@ func refresh() -> void:
 	_title.text = a.name if list.size() == 1 else "%d stacks selected" % list.size()
 	_owner.text = "%s %s" % [c.adjective, "fleet" if a.naval else "army"]
 	_status.text = _status_text(a, mil)
+	_flag.texture = UiTheme.flag_texture(c.color, 40)
 	UiTheme.clear(_body)
+	UiTheme.clear(_units)
 	var units := 0
 	var str_sum := 0.0
 	var mor := 0.0
@@ -93,7 +113,7 @@ func refresh() -> void:
 	var types := MilitarySystem.NAVAL_TYPES if a.naval else MilitarySystem.LAND_TYPES
 	for t in types:
 		if counts.get(t, 0) > 0:
-			_line("   " + mil.unit_name(t), str(counts[t]))
+			_units.add_child(_unit_tile(t, counts[t], mil.unit_name(t)))
 	if a.naval:
 		var cap := 0
 		for s in list:
@@ -204,6 +224,24 @@ func _battle_info(a: Army, mil: MilitarySystem) -> void:
 			_body.add_child(UiTheme.label(label, 14, Game.world.countries[ci].color.lightened(0.3)))
 		if b.terrain_penalty > 0:
 			_body.add_child(UiTheme.dim_label("Attacker suffers -%d from terrain." % b.terrain_penalty))
+
+
+func _unit_tile(type: StringName, n: int, unit_name: String) -> Control:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UiTheme.frame(Color("#2a3039"), Color("#1a1e24"), UiTheme.BORDER_DIM, 1, 4, 6.0, 0.08))
+	p.tooltip_text = "%d × %s" % [n, unit_name]
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(h)
+	var ic := TextureRect.new()
+	ic.texture = Icons.tex(ProvincePanel.UNIT_ICONS.get(type, "dot"), 22, UiTheme.ACCENT)
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(ic)
+	var l := UiTheme.bold_label(str(n), 16)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(l)
+	return p
 
 
 func _line(left: String, right: String) -> void:

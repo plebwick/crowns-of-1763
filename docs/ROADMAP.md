@@ -42,6 +42,20 @@
 - [x] UI: Court (advisors), Ideas, Decisions tabs; active modifiers; buildings in the province
       panel; commanders and supply in the army panel
 
+## v0.5
+- [x] New look: Inter and Caladea fonts (OFL), generated gold-framed panels, 60 vector icons
+      drawn at runtime (src/ui/icons.gd), screen vignette
+- [x] Map: animated water with coastal shallows, watercolour land wash, realm frontier bands,
+      country names curved along each realm's long axis, zoom limited so the map fills the screen
+- [x] Top bar with icon resources and tooltips; icon menu (F1-F12) that toggles the nation tabs
+- [x] Nation screen docked on the left, province view on the left, never both at once
+- [x] Alert icons (events, deficit, war, idle generals, force limits, spare power, empty seats)
+- [x] Minimap with icon map-mode buttons (keys 1-7), hover cards, restyled army panel,
+      outliner, news feed, event window with a banner, title screen
+- [x] Fixes: a country that loses its capital moves it to its best province (was left pointing
+      at foreign land); capitals are saved; quicksave moved to Ctrl+S
+- [x] tests/soak.gd: 40-year AI run that checks ownership, capitals, armies, wars and money
+
 ## Next
 - [ ] AI naval invasions and fleet use
 - [ ] Trade nodes and goods (replace the flat trade income)

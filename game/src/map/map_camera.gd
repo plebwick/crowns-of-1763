@@ -77,7 +77,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _zoom_at(screen_pos: Vector2, factor: float) -> void:
 	var before := _screen_to_world(screen_pos)
-	_target_zoom = clampf(_target_zoom * factor, MIN_ZOOM, MAX_ZOOM)
+	_target_zoom = clampf(_target_zoom * factor, min_zoom(), MAX_ZOOM)
 	zoom = Vector2.ONE * _target_zoom
 	var after := _screen_to_world(screen_pos)
 	position += before - after
@@ -89,7 +89,17 @@ func _screen_to_world(screen_pos: Vector2) -> Vector2:
 	return position + (screen_pos - get_viewport_rect().size * 0.5) / zoom.x
 
 
+## The map's height always fills the screen: no empty bands above or below.
+func min_zoom() -> float:
+	var vh := get_viewport_rect().size.y
+	return maxf(MIN_ZOOM, vh / float(map_view.world.map_height) * 1.02)
+
+
 func _clamp() -> void:
+	if _target_zoom < min_zoom():
+		_target_zoom = min_zoom()
+		zoom = Vector2.ONE * _target_zoom
+		_notify_zoom()
 	var w := float(map_view.world.map_width)
 	var h := float(map_view.world.map_height)
 	position.x = fposmod(position.x, w)

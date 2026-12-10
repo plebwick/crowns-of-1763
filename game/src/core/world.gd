@@ -150,8 +150,28 @@ func set_owner(province_id: int, new_owner: int, emit := true) -> void:
 		var nc := countries[new_owner]
 		nc.provinces.append(province_id)
 		nc.total_area_km2 += p.area_km2
+	var moved_capital := 0
+	if old != Province.NO_OWNER and countries[old].capital == province_id:
+		moved_capital = _move_capital(countries[old])
+	if new_owner != Province.NO_OWNER and countries[new_owner].capital == 0:
+		countries[new_owner].capital = province_id
 	if emit:
 		owner_changed.emit(province_id, old, new_owner)
+		if moved_capital:
+			province_changed.emit(moved_capital)
+
+
+## Picks a new capital after the old one was lost: the most developed
+## province left (0 when the country has no land). Returns the new capital.
+func _move_capital(c: Country) -> int:
+	var best := 0
+	var best_dev := -1
+	for pid in c.provinces:
+		if provinces[pid].development > best_dev:
+			best_dev = provinces[pid].development
+			best = pid
+	c.capital = best
+	return best
 
 
 ## Rebuilds every country's province list from province owners.

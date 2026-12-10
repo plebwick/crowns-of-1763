@@ -11,7 +11,7 @@ var _log: Array[Dictionary] = []
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(470, 0)
-	add_theme_stylebox_override("panel", UiTheme.panel_style(Color(UiTheme.BG, 0.85), Color(UiTheme.BORDER, 0.5), 4, 8))
+	add_theme_stylebox_override("panel", UiTheme.frame(Color("#20252dd8"), Color("#15181dd8"), Color(UiTheme.BORDER_DIM, 0.8), 1, 5, 8.0, 0.05))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 1)
@@ -58,17 +58,44 @@ func _rebuild() -> void:
 	for i in _log.size():
 		var m: Dictionary = _log[i]
 		var color := UiTheme.TEXT
+		var icon := "scroll"
 		match m["category"]:
 			&"war":
 				color = Color("#f08a6a")
+				icon = "swords"
 			&"peace", &"peace_offer":
 				color = Color("#9fd18a")
-			&"battle", &"siege":
+				icon = "dove"
+			&"battle":
 				color = Color("#f2d27a")
-			&"court", &"tech":
+				icon = "sword"
+			&"siege":
+				color = Color("#f2d27a")
+				icon = "castle"
+			&"court", &"ruler":
 				color = Color("#b9c8e8")
-		var l := UiTheme.label("%s  %s" % [m["date"], m["text"]], 12, Color(color, 1.0 - i * 0.12))
+				icon = "crown"
+			&"tech":
+				color = Color("#b9c8e8")
+				icon = "gear"
+			&"order":
+				icon = "exclaim"
+			&"system":
+				icon = "save"
+		var fade := 1.0 - i * 0.12
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ic := TextureRect.new()
+		ic.texture = Icons.tex(icon, 14, Color(color, fade))
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		ic.custom_minimum_size = Vector2(16, 18)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(ic)
+		var l := UiTheme.label("%s  %s" % [m["date"], m["text"]], 12, Color(color, fade))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(450, 0)
+		l.custom_minimum_size = Vector2(430, 0)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_box.add_child(l)
+		row.add_child(l)
+		_box.add_child(row)

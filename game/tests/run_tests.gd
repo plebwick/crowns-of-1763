@@ -109,6 +109,13 @@ func test_ownership(w: World) -> void:
 	check(events.size() == 1 and events[0] == [pid, gbr.index, fra.index], "owner_changed emitted")
 	w.set_owner(pid, gbr.index)
 	check(gbr.provinces.size() == n_gbr, "ownership restored")
+	# losing the capital moves it to another province
+	var cap := gbr.capital
+	w.set_owner(cap, fra.index, false)
+	check(gbr.capital != cap and gbr.capital != 0 and w.provinces[gbr.capital].owner == gbr.index,
+		"capital moves when lost")
+	w.set_owner(cap, gbr.index, false)
+	gbr.capital = cap
 
 
 func test_simulation(w: World) -> void:

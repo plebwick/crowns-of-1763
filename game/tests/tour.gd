@@ -110,6 +110,35 @@ func run() -> void:
 	for m in Game.messages.slice(-12):
 		print("  ", m["date"], " ", m["text"])
 	print("tour date: ", w.date.to_display())
+	# keyboard: F3 opens the economy tab, again closes it; opening the nation
+	# screen closes the province view
+	main.ribbon.handle_key(KEY_F3)
+	await _wait(2)
+	print("F3 opens economy: ", main.country_window.visible and main.country_window._current() == "economy",
+		", province view closed: ", not main.province_panel.visible)
+	main.ribbon.handle_key(KEY_F3)
+	await _wait(2)
+	print("F3 again closes: ", not main.country_window.visible)
+	# hover card
+	Events.mapmode_changed.emit(MapModes.DEVELOPMENT)
+	_view(w.provinces[calais].center, 1.0)
+	await _wait(3)
+	Events.province_hovered.emit(calais)
+	main.tooltip.global_position = Vector2(800, 450)
+	await _wait(3)
+	await _shot("17_hover_development")
+	Events.province_hovered.emit(0)
+	Events.mapmode_changed.emit(MapModes.POLITICAL)
+	# save and load round trip
+	var path := "user://tour_save.json"
+	var before_date := w.date.to_iso()
+	var before_owner := w.provinces[calais].owner
+	print("save: ", error_string(Game.save_game(path)))
+	print("load: ", error_string(Game.load_game(path)))
+	print("load keeps date and owners: ", Game.world.date.to_iso() == before_date,
+		" ", Game.world.provinces[calais].owner == before_owner, " player ", Game.player == gbr.index)
+	await _wait(5)
+	await _shot("18_after_load")
 	get_tree().quit()
 
 
