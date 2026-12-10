@@ -34,6 +34,8 @@ var stability := PackedInt32Array()
 var prestige := PackedFloat64Array()
 var war_exhaustion := PackedFloat64Array()
 var rulers: Array[Dictionary] = []       ## {name, born, adm, dip, mil}
+## Linked by Simulation.create_default (may be null in isolated tests).
+var mods: ModifierSystem
 
 
 func get_id() -> StringName:
@@ -71,6 +73,49 @@ func setup(w: World) -> void:
 			rulers.append(r)
 		else:
 			rulers.append(_random_ruler(c, w.date.year - rng.randi_range(25, 55)))
+	if mods and not mods.country_providers.has(_modifier_sources):
+		mods.country_providers.append(_modifier_sources)
+
+
+## Modifier sources from the court: stability, prestige, war exhaustion and
+## technology. Values come from realm.json so they can be rebalanced freely.
+func _modifier_sources(ci: int) -> Array:
+	var out := []
+	var s: Dictionary = cfg["stability"]
+	if stability[ci] != 0:
+		out.append({"label": "Stability %+d" % stability[ci], "values": {
+			"tax_income": float(s["tax_per_level"]) * stability[ci],
+			"production_income": float(s["tax_per_level"]) * stability[ci] * 0.5}})
+	if absf(prestige[ci]) >= 1.0:
+		var pr: Dictionary = cfg["prestige"]
+		out.append({"label": "Prestige %+d" % roundi(prestige[ci]), "values": {
+			"tax_income": float(pr["tax_per_point"]) * prestige[ci],
+			"land_morale": float(pr.get("morale_per_point", 0.0)) * prestige[ci]}})
+	if war_exhaustion[ci] >= 0.1:
+		var we: Dictionary = cfg["war_exhaustion"]
+		out.append({"label": "War exhaustion %.1f" % war_exhaustion[ci], "values": {
+			"tax_income": -float(we["tax_per_point"]) * war_exhaustion[ci],
+			"manpower_recovery": -float(we.get("manpower_recovery_per_point", 0.03)) * war_exhaustion[ci]}})
+	var per: Dictionary = cfg["technology"].get("modifiers_per_level", {})
+	var base := int(cfg["technology"].get("modifier_base_level", 12))
+	for k in 3:
+		var lv := tech_level(ci, k) - base
+		var vals: Dictionary = per.get(KINDS[k], {})
+		if lv != 0 and not vals.is_empty():
+			var v := {}
+			for key: String in vals:
+				v[key] = float(vals[key]) * lv
+			out.append({"label": "%s technology %d" % [KIND_LABELS[k], tech_level(ci, k)], "values": v})
+	return out
+
+
+func _cmod(ci: int, key: StringName) -> float:
+	return mods.country(ci, key) if mods else 0.0
+
+
+func _changed(ci: int) -> void:
+	if mods:
+		mods.mark_country(ci)
 
 
 func _random_ruler(c: Country, born: int) -> Dictionary:
@@ -89,7 +134,8 @@ func points(ci: int, kind: int) -> float:
 
 
 func monthly_points(ci: int, kind: int) -> float:
-	return float(cfg["power"]["base_monthly"]) + float(rulers[ci][KINDS[kind]])
+	return float(cfg["power"]["base_monthly"]) + float(rulers[ci][KINDS[kind]]) \
+		+ _cmod(ci, StringName(KINDS[kind] + "_monthly"))
 
 
 func tech_level(ci: int, kind: int) -> int:
@@ -103,34 +149,18 @@ func tech_name(kind: int, level: int) -> String:
 
 func tech_cost(ci: int, kind: int) -> float:
 	var t: Dictionary = cfg["technology"]
-	return float(t["base_cost"]) + float(t["cost_per_level"]) * tech_level(ci, kind)
+	return (float(t["base_cost"]) + float(t["cost_per_level"]) * tech_level(ci, kind)) \
+		* maxf(0.1, 1.0 + _cmod(ci, &"technology_cost"))
 
 
 func ruler_age(ci: int) -> int:
 	return world.date.year - int(rulers[ci]["born"])
 
 
-## Income multiplier from stability, prestige, war exhaustion and admin tech.
-func tax_modifier(ci: int) -> float:
-	var s: Dictionary = cfg["stability"]
-	var m := 1.0 + float(s["tax_per_level"]) * stability[ci]
-	m += float(cfg["prestige"]["tax_per_point"]) * prestige[ci]
-	m -= float(cfg["war_exhaustion"]["tax_per_point"]) * war_exhaustion[ci]
-	m += 0.03 * (tech_level(ci, ADM) - 12)
-	return maxf(0.2, m)
-
-
-func land_combat_modifier(ci: int) -> float:
-	return 1.0 + 0.04 * (tech_level(ci, MIL) - 12)
-
-
-func naval_combat_modifier(ci: int) -> float:
-	return 1.0 + 0.04 * (tech_level(ci, DIP) - 12)
-
-
 func stability_cost(ci: int) -> float:
 	var s: Dictionary = cfg["stability"]
-	return float(s["increase_cost_base"]) + float(s["increase_cost_per_level"]) * absi(stability[ci])
+	return (float(s["increase_cost_base"]) + float(s["increase_cost_per_level"]) * absi(stability[ci])) \
+		* maxf(0.1, 1.0 + _cmod(ci, &"stability_cost"))
 
 
 # --- actions ---------------------------------------------------------------------
@@ -155,6 +185,7 @@ func buy_tech(ci: int, kind: int) -> bool:
 		return false
 	spend(ci, kind, tech_cost(ci, kind))
 	tech[ci * 3 + kind] += 1
+	_changed(ci)
 	world.message.emit(ci, "%s adopts %s (%s technology %d)." % [world.countries[ci].name,
 		tech_name(kind, tech_level(ci, kind)), KIND_LABELS[kind].to_lower(), tech_level(ci, kind)], &"tech")
 	return true
@@ -169,21 +200,25 @@ func raise_stability(ci: int) -> bool:
 		return false
 	spend(ci, ADM, stability_cost(ci))
 	stability[ci] += 1
+	_changed(ci)
 	return true
 
 
 func add_stability(ci: int, delta: int) -> void:
 	var s: Dictionary = cfg["stability"]
 	stability[ci] = clampi(stability[ci] + delta, int(s["min"]), int(s["max"]))
+	_changed(ci)
 
 
 func add_prestige(ci: int, delta: float) -> void:
 	var p: Dictionary = cfg["prestige"]
 	prestige[ci] = clampf(prestige[ci] + delta, float(p["min"]), float(p["max"]))
+	_changed(ci)
 
 
 func add_war_exhaustion(ci: int, delta: float) -> void:
 	war_exhaustion[ci] = clampf(war_exhaustion[ci] + delta, 0.0, float(cfg["war_exhaustion"]["max"]))
+	_changed(ci)
 
 
 func can_reduce_war_exhaustion(ci: int) -> bool:
@@ -210,7 +245,11 @@ func on_month(_date: GameDate) -> void:
 		var i := c.index
 		for k in 3:
 			power[i * 3 + k] = minf(cap, power[i * 3 + k] + monthly_points(i, k))
-		prestige[i] -= prestige[i] * decay
+		prestige[i] = clampf(prestige[i] - prestige[i] * decay + _cmod(i, &"prestige_monthly"),
+			float(cfg["prestige"]["min"]), float(cfg["prestige"]["max"]))
+		var wem := _cmod(i, &"war_exhaustion_monthly")
+		if wem != 0.0:
+			war_exhaustion[i] = clampf(war_exhaustion[i] + wem, 0.0, float(cfg["war_exhaustion"]["max"]))
 		# ruler mortality
 		var age := ruler_age(i)
 		var chance := float(r["monthly_death_chance_base"]) + \
@@ -218,7 +257,7 @@ func on_month(_date: GameDate) -> void:
 		if rng.randf() < chance:
 			var old: String = rulers[i]["name"]
 			rulers[i] = _random_ruler(c, world.date.year - rng.randi_range(16, 40))
-			world.message.emit(i, "%s of %s has died. %s takes the throne." % [old, c.name, rulers[i]["name"]], &"court")
+			world.message.emit(i, "%s of %s has died. %s takes the throne." % [old, c.name, rulers[i]["name"]], &"ruler")
 		if i != world.player:
 			_ai(i)
 
@@ -265,5 +304,7 @@ func load_state(data: Dictionary) -> void:
 		prestige[i] = float(d["prestige"])
 		war_exhaustion[i] = float(d["we"])
 		rulers[i] = d["ruler"]
+	if mods:
+		mods.mark_all()
 	if data.has("rng"):
 		rng.state = int(data["rng"])

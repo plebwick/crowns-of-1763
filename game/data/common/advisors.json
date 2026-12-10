@@ -1,0 +1,30 @@
+{
+ "_comment": "Advisors. Each hired advisor gives its skill in monthly power of its kind plus its type's modifiers, and costs a monthly salary (by skill, scaled by advisor_cost). A country may employ one advisor of each kind. The pool of candidates is refreshed every 'pool_refresh_months'.",
+ "salary_by_skill": [1.0, 2.5, 5.0],
+ "hire_cost_months": 6,
+ "pool_per_kind": 3,
+ "pool_refresh_months": 12,
+ "skill_weights": [6, 3, 1],
+ "death_chance_monthly": 0.002,
+ "types": {
+  "treasurer":       {"name": "Treasurer", "kind": "adm", "modifiers": {"tax_income": 0.1}},
+  "natural_philosopher": {"name": "Natural philosopher", "kind": "adm", "modifiers": {"technology_cost": -0.05}},
+  "master_builder":  {"name": "Master builder", "kind": "adm", "modifiers": {"building_cost": -0.1}},
+  "court_chaplain":  {"name": "Court chaplain", "kind": "adm", "modifiers": {"stability_cost": -0.15}},
+  "envoy":           {"name": "Envoy", "kind": "dip", "modifiers": {"improve_relations": 0.25}},
+  "merchant_adviser":{"name": "Merchant adviser", "kind": "dip", "modifiers": {"trade_income": 0.1}},
+  "naval_commissioner": {"name": "Naval commissioner", "kind": "dip", "modifiers": {"naval_morale": 0.1}},
+  "court_poet":      {"name": "Court poet", "kind": "dip", "modifiers": {"prestige_monthly": 0.05}},
+  "drillmaster":     {"name": "Drillmaster", "kind": "mil", "modifiers": {"land_morale": 0.1}},
+  "commissary":      {"name": "Commissary general", "kind": "mil", "modifiers": {"attrition": -0.2, "reinforce_speed": 0.1}},
+  "siege_engineer":  {"name": "Siege engineer", "kind": "mil", "modifiers": {"siege_speed": 0.2}},
+  "recruiting_officer": {"name": "Recruiting officer", "kind": "mil", "modifiers": {"manpower_recovery": 0.15}}
+ },
+ "surnames": {
+  "christian": ["Abercrombie", "Beaumont", "Castell", "Delacroix", "Eberhardt", "Falkner", "Grimaldi", "Hartmann", "Ivanov", "Jansen", "Kessler", "Lindqvist", "Moreau", "Novak", "Orsini", "Petrov", "Quinn", "Rinaldi", "Steiner", "Tavares", "Ulrich", "Valois", "Weber", "Zamoyski"],
+  "muslim": ["al-Hakim", "ibn Rashid", "Pasha", "Efendi", "al-Kabir", "Bey", "al-Misri", "Zade", "al-Farsi", "Agha"],
+  "dharmic": ["Rao", "Singh", "Pandit", "Sharma", "Iyer", "Desai", "Holkar", "Shinde", "Nair", "Bose"],
+  "eastern": ["Liang", "Zhao", "Tanaka", "Kim", "Nguyen", "Sato", "Wang", "Park", "Chen", "Yamada"],
+  "default": ["the Elder", "the Wise", "of the River", "Swift-Hand", "the Younger", "Far-Seer", "the Learned", "Iron-Arm"]
+ }
+}

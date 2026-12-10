@@ -69,16 +69,49 @@ a ledger, applies the balance to the treasury, and borrows (or goes bankrupt) wh
 goes negative. Every number comes from `data/common/economy.json`. UI reads it through
 `Game.economy()`.
 
-Systems in tick order (`Simulation.create_default`): **RealmSystem** (rulers, power, stability,
-prestige, war exhaustion, technology), **DiplomacySystem** (opinion, alliances, subjects, truces,
-wars, war score, peace, AI war and peace), **MilitarySystem** (armies and fleets, recruitment,
-A* movement, battles, sieges, manpower, AI orders), **EconomySystem** and **RealmStatsSystem**.
+Systems in tick order (`Simulation.create_default`): **ModifierSystem**, **RealmSystem** (rulers,
+power, stability, prestige, war exhaustion, technology), **IdeaSystem**, **DiplomacySystem**
+(opinion, alliances, subjects, truces, wars, war score, peace, AI war and peace),
+**MilitarySystem** (armies and fleets, recruitment, A* movement, battles, sieges, supply and
+attrition, manpower, AI orders), **EconomySystem**, **BuildingSystem**, **AdvisorSystem**,
+**LeaderSystem**, **EventSystem** and **RealmStatsSystem**.
+
+### Modifiers: how bonuses flow
+
+Nothing hard-codes where a bonus comes from. `ModifierSystem` sums named sources into keys
+listed in `data/common/modifiers.json` (`tax_income`, `land_morale`, `local_fort`...). Systems
+contribute in two ways:
+
+* **providers**: a callable `func(ci) -> [{label, values}]` (or per province) registered at setup.
+  RealmSystem provides stability/prestige/technology sources, IdeaSystem ideas, AdvisorSystem
+  advisors, BuildingSystem buildings (province scope). Call `mods.mark_country(ci)` /
+  `mark_province(pid)` when your sources change; country totals are rebuilt monthly anyway.
+* **stored sources**: `mods.add_country(ci, id, label, values, months)` for events and
+  decisions; they expire on their own and are saved.
+
+Readers call `mods.country(ci, &"key")` or `mods.province(pid, &"key")`, and the UI calls
+`country_tooltip()` to show every source. To add a new kind of bonus: add the key to
+modifiers.json and read it where it matters. To add a new source of bonuses: register a provider.
+
+### Events and decisions
+
+`EventSystem` loads every file in `data/events/` and `data/decisions/`. Conditions and effects are
+JSON evaluated by `ScriptEngine` (`src/core/script_engine.gd`, documented at the top of the file).
+New content needs no code; a new condition or effect is one `match` branch there.
+
+### Other system notes
+
+* Economy expense lines from other systems use `EconomySystem.expense_providers` (advisors, forts).
+* `Simulation.detach_systems()` drops world-signal connections of a previous simulation (new game,
+  load, tests) so old systems stop reacting.
+* The nation screen's newer tabs are `NationTab` subclasses in `src/ui/nation/`; register a tab in
+  `CountryWindow.tab_classes`.
 They are linked to each other by plain references set in `create_default`, never through
 autoloads, so the headless tests can run them without the UI. Armies, battles and wars are
 small data classes in `src/military/`. Systems report news with `World.message`, which `Game`
 keeps as a log and relays to `Events.message`.
 
-Performance today: a game year with every nation's AI takes about 0.5-0.7 s headless
+Performance today: a game year with every nation's AI takes about 0.9-1.1 s headless
 (roughly 1.5-2 ms per day), well inside the 40 days per second of the fastest speed. Speed 5 runs 40 days per
 second, capped at 10 days per frame so a slow frame can't snowball.
 
@@ -103,8 +136,8 @@ second, capped at 10 days per frame so a slow frame can't snowball.
 
 * **Economy:** done in v0.2 (see above). Trade nodes, goods and buildings will add new ledger
   lines and yield arrays to `EconomySystem` or sit in their own systems that it reads.
-* **War:** done in v0.3. Generals, supply and attrition would extend `MilitarySystem`.
+* **War:** done in v0.3; generals, supply and attrition in v0.4.
 * **Naval:** sea zones are ids after the land provinces (`World.sea_start`); the shader draws any
   id from `sea_start` as water and uses the colour LUT alpha to tint sea zones if a mode wants to.
-* **Events and decisions:** a data-driven event system reading `data/events/*.json` with
-  triggers and effects, evaluated monthly.
+* **Events and decisions:** done in v0.4 (see above). Missions could reuse the same conditions
+  and effects.

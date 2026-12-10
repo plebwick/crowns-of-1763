@@ -176,7 +176,7 @@ func _draw_siege(p: Province, a: Army, shift: Vector2, s: float, font: Font) -> 
 	var pos := p.center + shift + Vector2(-w * 0.5, (COUNTER.y * 0.5 + 6.0) * s)
 	draw_rect(Rect2(pos, Vector2(w, h)).grow(1.0 * s), Color(0, 0, 0, 0.8))
 	draw_rect(Rect2(pos, Vector2(w * t, h)), Color("#e0b050"))
-	var label := "Siege" if military.fort_level[p.id] > 0 else "Occupying"
+	var label := "Siege" if military.fort_level(p.id) > 0 else "Occupying"
 	draw_string(font, pos + Vector2(0, h + 11.0 * s), label, HORIZONTAL_ALIGNMENT_CENTER, w,
 		int(10 * s), Color(1, 1, 1, 0.85))
 

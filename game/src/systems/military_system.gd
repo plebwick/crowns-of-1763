@@ -16,8 +16,10 @@ const AI_THINK_DAYS := 7
 const PATH_NODE_LIMIT := 9000
 
 var realm: RealmSystem
+var mods: ModifierSystem
 var diplomacy: DiplomacySystem
 var economy: EconomySystem
+var leaders: LeaderSystem
 var cfg: Dictionary
 var rules: Dictionary
 var rng := RandomNumberGenerator.new()
@@ -31,7 +33,6 @@ var manpower := PackedFloat64Array()
 var sailors := PackedFloat64Array()
 ## Recruitment in progress: {country, province, type, naval, days_left, total}
 var queue: Array[Dictionary] = []
-var fort_level := PackedInt32Array()
 var _name_counter := {}           ## "tag:army"/"tag:fleet" -> next ordinal
 var _day := 0
 # caches (rebuilt lazily)
@@ -41,6 +42,7 @@ var _upkeep_cache := PackedFloat64Array()   ## 2 per country: land, naval
 var _upkeep_dirty := true
 var _dev_cache := PackedFloat64Array()      ## 2 per country: development, port development
 var _dev_dirty := true
+var _ports := PackedByteArray()   ## pid -> 1 if a land province borders a sea zone
 
 
 func get_id() -> StringName:
@@ -61,9 +63,6 @@ func setup(w: World) -> void:
 	var n := w.countries.size()
 	manpower.resize(n)
 	sailors.resize(n)
-	fort_level.resize(w.provinces.size())
-	fort_level.fill(0)
-	_assign_forts()
 
 
 ## Called by Simulation after every system is set up and linked.
@@ -75,14 +74,23 @@ func start_scenario() -> void:
 	_refresh_morale()
 
 
-func _assign_forts() -> void:
-	for c in world.countries:
-		if c.capital:
-			fort_level[c.capital] = 2
-	for pid in world.land_ids():
-		var p := world.provinces[pid]
-		if fort_level[pid] == 0 and p.owner >= 0 and p.development >= 18:
-			fort_level[pid] = 1
+## Fort level of a province: comes from buildings (local_fort modifier).
+func fort_level(pid: int) -> int:
+	return int(_pmod(pid, &"local_fort")) if world.is_land(pid) else 0
+
+
+func _cmod(ci: int, key: StringName) -> float:
+	return mods.country(ci, key) if mods and ci >= 0 else 0.0
+
+
+func _pmod(pid: int, key: StringName) -> float:
+	return mods.province(pid, key) if mods else 0.0
+
+
+## Price of a unit for a country, after modifiers.
+func unit_cost(ci: int, type: StringName) -> float:
+	var base := float(unit_def(type)["cost"])
+	return base * maxf(0.1, 1.0 + _cmod(ci, &"ship_cost" if is_naval_type(type) else &"recruit_cost"))
 
 
 # --- definitions and limits ----------------------------------------------------
@@ -102,50 +110,81 @@ func is_naval_type(type: StringName) -> bool:
 
 
 func force_limit(ci: int) -> int:
-	return int(float(rules["force_limit_base"]) + float(rules["force_limit_per_development"]) * _dev(ci))
+	var base := float(rules["force_limit_base"]) + float(rules["force_limit_per_development"]) * _dev(ci)
+	return int(base * (1.0 + _cmod(ci, &"force_limit")) + _dev_slot(ci, 4))
 
 
 func naval_force_limit(ci: int) -> int:
-	return int(float(rules["naval_force_limit_base"]) + float(rules["naval_force_limit_per_coastal_development"]) * _coastal_dev(ci))
+	var base := float(rules["naval_force_limit_base"]) + float(rules["naval_force_limit_per_coastal_development"]) * _coastal_dev(ci)
+	return int(base * (1.0 + _cmod(ci, &"naval_force_limit")) + _dev_slot(ci, 5))
+
+
+const DEV_SLOTS := 6   ## dev, port dev, manpower-weighted dev, sailor-weighted port dev, +force limit, +naval force limit
 
 
 func _refresh_dev_cache() -> void:
-	_dev_cache.resize(world.countries.size() * 2)
+	_dev_cache.resize(world.countries.size() * DEV_SLOTS)
 	_dev_cache.fill(0.0)
-	for pid in world.land_ids():
-		var p := world.provinces[pid]
-		if p.owner >= 0:
-			_dev_cache[p.owner * 2] += p.development
-			if is_port(pid):
-				_dev_cache[p.owner * 2 + 1] += p.development
+	if _ports.is_empty():
+		_ports.resize(world.provinces.size())
+		for pid in world.land_ids():
+			_ports[pid] = 1 if _compute_is_port(pid) else 0
+	var empty := {}
+	for c in world.countries:
+		var o := c.index * DEV_SLOTS
+		for pid in c.provinces:
+			var p := world.provinces[pid]
+			var m: Dictionary = mods.province_values(pid) if mods else empty
+			_dev_cache[o] += p.development
+			_dev_cache[o + 2] += p.development * maxf(0.0, 1.0 + m.get(&"local_manpower", 0.0))
+			_dev_cache[o + 4] += m.get(&"local_force_limit", 0.0)
+			if _ports[pid]:
+				_dev_cache[o + 1] += p.development
+				_dev_cache[o + 3] += p.development * maxf(0.0, 1.0 + m.get(&"local_sailors", 0.0))
+				_dev_cache[o + 5] += m.get(&"local_naval_force_limit", 0.0)
 	_dev_dirty = false
 
 
-func _dev(ci: int) -> float:
+## Call when development, ownership or provincial modifiers change.
+func mark_dev_dirty() -> void:
+	_dev_dirty = true
+
+
+func _dev_slot(ci: int, slot: int) -> float:
 	if _dev_dirty:
 		_refresh_dev_cache()
-	return _dev_cache[ci * 2]
+	return _dev_cache[ci * DEV_SLOTS + slot]
+
+
+func _dev(ci: int) -> float:
+	return _dev_slot(ci, 0)
 
 
 func _coastal_dev(ci: int) -> float:
-	if _dev_dirty:
-		_refresh_dev_cache()
-	return _dev_cache[ci * 2 + 1]
+	return _dev_slot(ci, 1)
 
 
 func max_manpower(ci: int) -> float:
 	if not world.countries[ci].exists():
 		return 0.0
-	return float(rules["manpower_base"]) + float(rules["manpower_per_development"]) * _dev(ci)
+	return (float(rules["manpower_base"]) + float(rules["manpower_per_development"]) * _dev_slot(ci, 2)) \
+		* maxf(0.1, 1.0 + _cmod(ci, &"manpower"))
 
 
 func max_sailors(ci: int) -> float:
 	if not world.countries[ci].exists():
 		return 0.0
-	return float(rules["sailors_base"]) + float(rules["sailors_per_coastal_development"]) * _coastal_dev(ci)
+	return (float(rules["sailors_base"]) + float(rules["sailors_per_coastal_development"]) * _dev_slot(ci, 3)) \
+		* maxf(0.1, 1.0 + _cmod(ci, &"sailors"))
 
 
 func is_port(pid: int) -> bool:
+	if not _ports.is_empty():
+		return pid > 0 and pid < _ports.size() and _ports[pid] == 1
+	return _compute_is_port(pid)
+
+
+func _compute_is_port(pid: int) -> bool:
 	if not world.is_land(pid):
 		return false
 	for n in world.provinces[pid].neighbors:
@@ -208,7 +247,7 @@ func land_power(ci: int) -> float:
 	for a in armies:
 		if a.owner == ci and not a.naval:
 			s += a.strength() / 1000.0
-	return s * (realm.land_combat_modifier(ci) if realm else 1.0)
+	return s * (1.0 + _cmod(ci, &"land_combat"))
 
 
 func upkeep(ci: int, naval: bool) -> float:
@@ -227,15 +266,13 @@ func upkeep(ci: int, naval: bool) -> float:
 		# units over the limit cost extra
 		var over := float(count - limit) / count
 		t *= 1.0 + over * (float(rules["over_limit_upkeep_factor"]) - 1.0)
-	return t
+	return t * maxf(0.1, 1.0 + _cmod(ci, &"naval_upkeep" if naval else &"land_upkeep"))
 
 
-func max_morale_of(ci: int) -> float:
-	var m := float(rules["base_morale"])
-	if realm:
-		m += float(rules["morale_per_mil_tech"]) * (realm.tech_level(ci, RealmSystem.MIL) - 12)
+func max_morale_of(ci: int, naval := false) -> float:
+	var m := float(rules["base_morale"]) * (1.0 + _cmod(ci, &"naval_morale" if naval else &"land_morale"))
 	if economy and ci < economy.army_maintenance.size():
-		m *= 0.3 + 0.7 * economy.army_maintenance[ci]
+		m *= 0.3 + 0.7 * (economy.navy_maintenance[ci] if naval else economy.army_maintenance[ci])
 	return maxf(0.5, m)
 
 
@@ -264,7 +301,7 @@ func create_army(ci: int, location: int, units: Array[Regiment], naval := false,
 	a.location = location
 	a.units = units
 	a.name = name if name != "" else _next_name(ci, naval)
-	a.max_morale = max_morale_of(ci)
+	a.max_morale = max_morale_of(ci, naval)
 	armies.append(a)
 	_by_id[a.id] = a
 	mark_dirty()
@@ -365,8 +402,8 @@ func recruit_block_reason(ci: int, pid: int, type: StringName) -> String:
 	var naval := is_naval_type(type)
 	if naval and not is_port(pid):
 		return "Ships need a port."
-	if economy and economy.treasury[ci] < float(d["cost"]):
-		return "Not enough money (%d needed)." % int(d["cost"])
+	if economy and economy.treasury[ci] < unit_cost(ci, type):
+		return "Not enough money (%d needed)." % int(unit_cost(ci, type))
 	if not naval and manpower[ci] < float(d["manpower"]):
 		return "Not enough manpower."
 	if naval and sailors[ci] < float(d["sailors"]):
@@ -383,7 +420,7 @@ func recruit(ci: int, pid: int, type: StringName) -> bool:
 	var d := unit_def(type)
 	var naval := is_naval_type(type)
 	if economy:
-		economy.treasury[ci] -= float(d["cost"])
+		economy.treasury[ci] -= unit_cost(ci, type)
 		world.treasury_changed.emit(ci)
 	if naval:
 		sailors[ci] -= float(d["sailors"])
@@ -489,6 +526,13 @@ func merge_here(a: Army) -> int:
 	for b in armies_at(a.location):
 		if b != a and b.owner == a.owner and b.naval == a.naval and can_order(b):
 			a.units.append_array(b.units)
+			# the better commander takes over the merged stack
+			if leaders and b.leader:
+				var lb := leaders.get_leader(b.leader)
+				var la := leaders.get_leader(a.leader)
+				if la == null or (lb and lb.pips() > la.pips()):
+					a.leader = b.leader
+				b.leader = 0
 			remove_army(b)
 			n += 1
 	if n:
@@ -513,14 +557,23 @@ func disband(a: Army) -> void:
 # --- movement and paths ---------------------------------------------------------
 
 func travel_days(a: Army, from: int, to: int) -> float:
-	var pf := world.provinces[from]
-	var pt := world.provinces[to]
-	var dist := world.map_distance(pf.center, pt.center)
+	return _travel_days(a, from, to, army_speed(a))
+
+
+## Slowest unit speed times the owner's movement speed modifier.
+func army_speed(a: Army) -> float:
 	var speed := INF
 	for u in a.units:
 		speed = minf(speed, float(unit_def(u.type).get("speed", 1.0)))
 	if speed == INF:
 		speed = 1.0
+	return speed * maxf(0.2, 1.0 + _cmod(a.owner, &"movement_speed"))
+
+
+func _travel_days(a: Army, from: int, to: int, speed: float) -> float:
+	var pf := world.provinces[from]
+	var pt := world.provinces[to]
+	var dist := world.map_distance(pf.center, pt.center)
 	var days: float
 	if a.naval or pt.is_sea or pf.is_sea:
 		days = dist / float(rules["sea_px_per_day"]) / speed
@@ -556,7 +609,8 @@ func find_path(a: Army, target: int, allow_sea := true) -> PackedInt32Array:
 		return PackedInt32Array()
 	var start := a.location
 	var goal_pos := world.provinces[target].center
-	var px_day := float(rules["sea_px_per_day"]) if a.naval else float(rules["land_px_per_day"]) * 1.12
+	var sp := army_speed(a)
+	var px_day := (float(rules["sea_px_per_day"]) if a.naval else float(rules["land_px_per_day"]) * 1.12) * sp
 	var g := {start: 0.0}
 	var came := {}
 	var heap_f := PackedFloat64Array([0.0])
@@ -587,7 +641,7 @@ func find_path(a: Army, target: int, allow_sea := true) -> PackedInt32Array:
 				continue
 			if not a.naval and world.is_sea(nb) and not allow_sea:
 				continue
-			var cost: float = g[cur] + travel_days(a, cur, nb)
+			var cost: float = g[cur] + _travel_days(a, cur, nb, sp)
 			if cost < g.get(nb, INF):
 				g[nb] = cost
 				came[nb] = cur
@@ -783,6 +837,12 @@ func _start_battle(loc: int, attacker: Army, defender: Army) -> void:
 	if not b.naval:
 		var p := world.provinces[loc]
 		b.terrain_penalty = int(world.terrains[p.terrain].get_float("defender_bonus"))
+		if leaders:
+			# a skilled attacking commander negates difficult terrain
+			var la := leaders.side_leader(b.sides[0])
+			var ld := leaders.side_leader(b.sides[1])
+			var diff := (la.maneuver if la else 0) - (ld.maneuver if ld else 0)
+			b.terrain_penalty = maxi(0, b.terrain_penalty - maxi(0, diff))
 	b.start_strength = PackedFloat64Array([b.side_strength(0), b.side_strength(1)])
 	battles.append(b)
 	if _player_involved(b):
@@ -813,6 +873,9 @@ func _fight(b: Battle) -> void:
 	for s in 2:
 		for a: Army in b.sides[s]:
 			counts[s] += a.units.size()
+	var lead := [null, null]
+	if leaders:
+		lead = [leaders.side_leader(b.sides[0]), leaders.side_leader(b.sides[1])]
 	for s in 2:
 		var power := 0.0
 		for a: Army in b.sides[s]:
@@ -828,10 +891,10 @@ func _fight(b: Battle) -> void:
 		if counts[s] > width:
 			power *= width / counts[s]
 		var roll := b.rolls[s] - (b.terrain_penalty if s == 0 else 0)
+		roll += _leader_edge(lead[s], lead[1 - s], phase_fire, b.naval)
 		power *= maxf(0.3, 1.0 + 0.12 * roll)
 		var leader: int = b.countries[s]
-		if realm:
-			power *= realm.naval_combat_modifier(leader) if b.naval else realm.land_combat_modifier(leader)
+		power *= maxf(0.1, 1.0 + _cmod(leader, &"naval_combat" if b.naval else &"land_combat"))
 		dmg[1 - s] = power * float(rules["casualties_per_power"]) / 1000.0
 		mdmg[1 - s] = power * float(rules["morale_damage_per_power"]) / maxf(1.0, counts[1 - s])
 	for s in 2:
@@ -848,7 +911,7 @@ func _fight(b: Battle) -> void:
 		var lost: float = minf(total, dmg[s] / maxf(0.2, defense))
 		b.losses[s] += lost * (1000.0 if not b.naval else 1.0)
 		for a: Army in b.sides[s]:
-			var mm := max_morale_of(a.owner) / 2.5
+			var mm := max_morale_of(a.owner, a.naval) / 2.5
 			for u in a.units:
 				u.strength = maxf(0.0, u.strength - lost * (u.strength / total))
 				u.morale = maxf(0.0, u.morale - mdmg[s] / mm - lost / total * 0.5)
@@ -873,8 +936,21 @@ func _fight(b: Battle) -> void:
 		_end_battle(b, 1 - loser)
 
 
+## Extra dice for the better commander in the current phase.
+func _leader_edge(mine: Leader, theirs: Leader, phase_fire: bool, _naval: bool) -> int:
+	if mine == null:
+		return 0
+	var m := mine.fire if phase_fire else mine.shock
+	var t := 0
+	if theirs:
+		t = theirs.fire if phase_fire else theirs.shock
+	return maxi(0, m - t) * int(rules.get("leader_pip_roll_bonus", 1))
+
+
 func _end_battle(b: Battle, winner: int) -> void:
 	battles.erase(b)
+	if leaders:
+		leaders.on_battle_end(b.sides[0] + b.sides[1])
 	var loser := 1 - winner
 	var wc: int = b.countries[winner]
 	var lc: int = b.countries[loser]
@@ -988,10 +1064,11 @@ func _safe_for(a: Army, pid: int) -> bool:
 # --- sieges ---------------------------------------------------------------------
 
 func siege_days_needed(pid: int) -> float:
-	var f := fort_level[pid]
+	var f := fort_level(pid)
 	if f <= 0:
 		return float(rules["occupy_days_no_fort"])
-	return float(rules["siege_base_days"]) + float(rules["siege_days_per_fort_level"]) * f
+	var days := float(rules["siege_base_days"]) + float(rules["siege_days_per_fort_level"]) * f
+	return days * maxf(0.3, 1.0 + _cmod(world.provinces[pid].controller, &"fort_defense"))
 
 
 ## The stack besieging pid, or null.
@@ -1034,7 +1111,11 @@ func _sieges() -> void:
 			continue
 		done[pid] = true
 		var arts := a.count(&"artillery")
-		var speed := 1.0 + float(rules["artillery_siege_bonus"]) * minf(arts, 10)
+		var speed := (1.0 + float(rules["artillery_siege_bonus"]) * minf(arts, 10)) * maxf(0.2, 1.0 + _cmod(a.owner, &"siege_speed"))
+		if leaders and a.leader:
+			var l := leaders.get_leader(a.leader)
+			if l:
+				speed *= 1.0 + l.siege * float(rules["leader_siege_per_pip"])
 		a.siege_progress += speed * (0.8 + 0.4 * rng.randf())
 		if a.siege_progress >= siege_days_needed(pid):
 			_occupy(a, pid)
@@ -1052,8 +1133,50 @@ func _occupy(a: Army, pid: int) -> void:
 		o.siege_progress = 0.0
 	world.province_changed.emit(pid)
 	if a.owner == world.player or old == world.player or p.owner == world.player:
-		var verb := "liberates" if p.controller == p.owner else ("takes" if fort_level[pid] > 0 else "occupies")
+		var verb := "liberates" if p.controller == p.owner else ("takes" if fort_level(pid) > 0 else "occupies")
 		world.message.emit(a.owner, "%s %s %s." % [world.countries[a.owner].name, verb, p.name], &"siege")
+
+
+# --- supply and attrition --------------------------------------------------------
+
+## How many regiments a province can feed.
+func supply_limit(pid: int, ci: int) -> float:
+	var p := world.provinces[pid]
+	if p.is_sea:
+		return 0.0
+	var base := float(rules["supply_base"]) + p.development * float(rules["supply_per_development"])
+	base /= maxf(0.5, world.terrains[p.terrain].get_float("movement_cost"))
+	base *= 1.0 + _pmod(pid, &"local_supply")
+	# friendly land feeds armies better than hostile land
+	if p.controller == ci or (diplomacy and p.controller >= 0 and diplomacy.is_allied(ci, p.controller)):
+		base *= float(rules["supply_friendly_factor"])
+	return maxf(1.0, base)
+
+
+## Regiments of one side standing in a province.
+func regiments_at(pid: int, ci: int) -> int:
+	var n := 0
+	for o in armies_at(pid):
+		if not o.naval and (o.owner == ci or (diplomacy and diplomacy.is_allied(ci, o.owner))):
+			n += o.units.size()
+	return n
+
+
+## Monthly strength loss (fraction) for an army where it stands.
+func attrition_for(a: Army) -> float:
+	if a.naval or a.battle_id != 0:
+		return 0.0
+	var p := world.provinces[a.location]
+	if p.is_sea:
+		return 0.0
+	var att := 0.0
+	if _hostile(a.owner, p.controller) or _hostile(a.owner, p.owner):
+		att += float(rules["attrition_hostile_monthly"])
+	var limit := supply_limit(a.location, a.owner)
+	var n := float(regiments_at(a.location, a.owner))
+	if n > limit:
+		att += minf(float(rules["attrition_max_over_supply"]), (n / limit - 1.0) * float(rules["attrition_per_over_supply"]))
+	return att * maxf(0.0, 1.0 + _cmod(a.owner, &"attrition"))
 
 
 # --- monthly --------------------------------------------------------------------
@@ -1061,8 +1184,6 @@ func _occupy(a: Army, pid: int) -> void:
 func on_month(_date: GameDate) -> void:
 	_dev_dirty = true
 	mark_dirty()
-	var we_factor := func(ci: int) -> float:
-		return maxf(0.2, 1.0 - (realm.war_exhaustion[ci] * 0.03 if realm else 0.0))
 	for c in world.countries:
 		var i := c.index
 		if not c.exists():
@@ -1070,12 +1191,11 @@ func on_month(_date: GameDate) -> void:
 		var mm := max_manpower(i)
 		var ms := max_sailors(i)
 		var months := float(rules["manpower_recovery_months"])
-		manpower[i] = minf(mm, manpower[i] + mm / months * we_factor.call(i))
+		manpower[i] = minf(mm, manpower[i] + mm / months * maxf(0.1, 1.0 + _cmod(i, &"manpower_recovery")))
 		sailors[i] = minf(ms, sailors[i] + ms / months * 1.5)
 	_refresh_morale()
 	var reinf := float(rules["reinforce_per_month"])
 	var repair := float(rules["repair_per_month"])
-	var attr := float(rules["attrition_hostile_monthly"])
 	var dead := []
 	for a in armies:
 		if not world.countries[a.owner].exists():
@@ -1098,19 +1218,22 @@ func on_month(_date: GameDate) -> void:
 		if p.is_sea:
 			continue
 		var friendly := p.controller == a.owner or (diplomacy and p.controller >= 0 and diplomacy.is_allied(a.owner, p.controller))
-		if friendly:
+		var att := attrition_for(a)
+		if att > 0.0:
 			for u in a.units:
-				var need := minf(reinf * maint, 1.0 - u.strength)
+				u.strength = maxf(0.0, u.strength - att)
+			_prune(a)
+			if a.units.is_empty():
+				dead.append(a)
+				continue
+		if friendly:
+			var speed := reinf * maint * maxf(0.1, 1.0 + _cmod(a.owner, &"reinforce_speed"))
+			for u in a.units:
+				var need := minf(speed, 1.0 - u.strength)
 				var cost := need * 1000.0
 				if need > 0.0 and manpower[a.owner] >= cost:
 					manpower[a.owner] -= cost
 					u.strength += need
-		elif _hostile(a.owner, p.controller) or _hostile(a.owner, p.owner):
-			for u in a.units:
-				u.strength = maxf(0.0, u.strength - attr)
-			_prune(a)
-			if a.units.is_empty():
-				dead.append(a)
 	for a in dead:
 		remove_army(a)
 	for c in world.countries:
@@ -1121,7 +1244,7 @@ func on_month(_date: GameDate) -> void:
 
 func _refresh_morale() -> void:
 	for a in armies:
-		a.max_morale = max_morale_of(a.owner)
+		a.max_morale = max_morale_of(a.owner, a.naval)
 
 
 ## After a peace: stacks left in places they may no longer be go home.
@@ -1196,7 +1319,7 @@ func _ai_recruit(ci: int) -> void:
 	var reserve := economy.monthly_income(ci) * (1.0 if at_war else 4.0)
 	for i in 3:
 		var t: StringName = &"infantry" if i < 2 or have < 10 else &"cavalry"
-		var cost := float(unit_def(t)["cost"])
+		var cost := unit_cost(ci, t)
 		if economy.treasury[ci] - cost < reserve or manpower[ci] < 2000.0:
 			return
 		recruit(ci, cap, t)

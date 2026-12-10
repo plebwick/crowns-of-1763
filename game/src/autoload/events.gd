@@ -34,6 +34,7 @@ signal army_clicked(id: int, add: bool)
 signal province_right_clicked(province_id: int)
 signal war_changed
 signal message(country: int, text: String, category: StringName)
+signal game_event(entry: Dictionary)       ## an event for the player to answer
 
 # UI requests (any panel can ask for another to open)
 signal open_country_window(country_index: int, tab: String)

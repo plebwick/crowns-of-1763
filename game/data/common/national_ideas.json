@@ -1,0 +1,979 @@
+{
+ "_comment": "National idea sets: traditions always apply, one national idea unlocks for every few group ideas taken (ideas.json national.ideas_per_unlock), the ambition when all seven are unlocked. 'by_tag' wins; otherwise 'by_religion_group'.",
+ "by_tag": {
+  "GBR": {
+   "name": "British ideas",
+   "traditions": {
+    "naval_morale": 0.1,
+    "trade_income": 0.1
+   },
+   "ideas": [
+    {
+     "name": "Parliamentary supply",
+     "modifiers": {
+      "tax_income": 0.05
+     }
+    },
+    {
+     "name": "Royal Navy",
+     "modifiers": {
+      "naval_combat": 0.1
+     }
+    },
+    {
+     "name": "Bank of England",
+     "modifiers": {
+      "interest": -0.25
+     }
+    },
+    {
+     "name": "East India trade",
+     "modifiers": {
+      "trade_income": 0.1
+     }
+    },
+    {
+     "name": "Redcoat discipline",
+     "modifiers": {
+      "land_morale": 0.05
+     }
+    },
+    {
+     "name": "Naval stores",
+     "modifiers": {
+      "naval_force_limit": 0.2
+     }
+    },
+    {
+     "name": "Agricultural improvement",
+     "modifiers": {
+      "development_cost": -0.1
+     }
+    }
+   ],
+   "ambition": {
+    "production_income": 0.1
+   }
+  },
+  "FRA": {
+   "name": "French ideas",
+   "traditions": {
+    "land_morale": 0.1,
+    "prestige_monthly": 0.05
+   },
+   "ideas": [
+    {
+     "name": "Intendants",
+     "modifiers": {
+      "tax_income": 0.05
+     }
+    },
+    {
+     "name": "Corps of engineers",
+     "modifiers": {
+      "siege_speed": 0.15
+     }
+    },
+    {
+     "name": "Academies royales",
+     "modifiers": {
+      "technology_cost": -0.05
+     }
+    },
+    {
+     "name": "Fermiers généraux",
+     "modifiers": {
+      "tax_income": 0.05
+     }
+    },
+    {
+     "name": "Gribeauval system",
+     "modifiers": {
+      "land_combat": 0.05
+     }
+    },
+    {
+     "name": "Court of Versailles",
+     "modifiers": {
+      "prestige_monthly": 0.05
+     }
+    },
+    {
+     "name": "Grande armée doctrine",
+     "modifiers": {
+      "manpower": 0.2
+     }
+    }
+   ],
+   "ambition": {
+    "land_combat": 0.05
+   }
+  },
+  "SPA": {
+   "name": "Spanish ideas",
+   "traditions": {
+    "trade_income": 0.1,
+    "manpower": 0.1
+   },
+   "ideas": [
+    {
+     "name": "Bourbon reforms",
+     "modifiers": {
+      "tax_income": 0.05
+     }
+    },
+    {
+     "name": "Treasure fleets",
+     "modifiers": {
+      "trade_income": 0.1
+     }
+    },
+    {
+     "name": "Royal intendancies",
+     "modifiers": {
+      "development_cost": -0.1
+     }
+    },
+    {
+     "name": "Colonial militias",
+     "modifiers": {
+      "force_limit": 0.1
+     }
+    },
+    {
+     "name": "Arsenal of Ferrol",
+     "modifiers": {
+      "ship_cost": -0.1
+     }
+    },
+    {
+     "name": "Council of the Indies",
+     "modifiers": {
+      "adm_monthly": 1
+     }
+    },
+    {
+     "name": "Free trade decree",
+     "modifiers": {
+      "production_income": 0.1
+     }
+    }
+   ],
+   "ambition": {
+    "tax_income": 0.1
+   }
+  },
+  "PRU": {
+   "name": "Prussian ideas",
+   "traditions": {
+    "land_morale": 0.1,
+    "land_combat": 0.05
+   },
+   "ideas": [
+    {
+     "name": "Canton regulation",
+     "modifiers": {
+      "manpower": 0.2
+     }
+    },
+    {
+     "name": "General directory",
+     "modifiers": {
+      "tax_income": 0.05
+     }
+    },
+    {
+     "name": "Oblique order",
+     "modifiers": {
+      "land_combat": 0.05
+     }
+    },
+    {
+     "name": "Cadet schools",
+     "modifiers": {
+      "leader_cost": -0.25
+     }
+    },
+    {
+     "name": "Military frugality",
+     "modifiers": {
+      "land_upkeep": -0.1
+     }
+    },
+    {
+     "name": "Colonisation of the Oder",
+     "modifiers": {
+      "development_cost": -0.1
+     }
+    },
+    {
+     "name": "Army with a state",
+     "modifiers": {
+      "force_limit": 0.2
+     }
+    }
+   ],
+   "ambition": {
+    "land_morale": 0.1
+   }
+  },
+  "HAB": {
+   "name": "Austrian ideas",
+   "traditions": {
+    "manpower": 0.15,
+    "improve_relations": 0.2
+   },
+   "ideas": [
+    {
+     "name": "Theresian reforms",
+     "modifiers": {
+      "tax_income": 0.05
+     }
+    },
+    {
+     "name": "Military Border",
+     "modifiers": {
+      "manpower_recovery": 0.15
+     }
+    },
+    {
+     "name": "Directorium",
+     "modifiers": {
+      "adm_monthly": 1
+     }
+    },
+    {
+     "name": "Imperial diplomacy",
+     "modifiers": {
+      "prestige_monthly": 0.05
+     }
+    },
+    {
+     "name": "Josephine edicts",
+     "modifiers": {
+      "stability_cost": -0.15
+     }
+    },
+    {
+     "name": "Fortress quadrilateral",
+     "modifiers": {
+      "fort_defense": 0.2
+     }
+    },
+    {
+     "name": "Imperial army",
+     "modifiers": {
+      "land_morale": 0.05
+     }
+    }
+   ],
+   "ambition": {
+    "development_cost": -0.1
+   }
+  },
+  "RUS": {
+   "name": "Russian ideas",
+   "traditions": {
+    "manpower": 0.25,
+    "attrition": -0.15
+   },
+   "ideas": [
+    {
+     "name": "Table of ranks",
+     "modifiers": {
+      "adm_monthly": 1
+     }
+    },
+    {
+     "name": "Recruit levies",
+     "modifiers": {
+      "manpower_recovery": 0.15
+     }
+    },
+    {
+     "name": "Imperial Academy",
+     "modifiers": {
+      "technology_cost": -0.05
+     }
+    },
+    {
+     "name": "Steppe frontier",
+     "modifiers": {
+      "development_cost": -0.1
+     }
+    },
+    {
+     "name": "Baltic fleet",
+     "modifiers": {
+      "naval_force_limit": 0.2
+     }
+    },
+    {
+     "name": "Grand Instruction",
+     "modifiers": {
+      "stability_cost": -0.1
+     }
+    },
+    {
+     "name": "Endless reserves",
+     "modifiers": {
+      "force_limit": 0.15
+     }
+    }
+   ],
+   "ambition": {
+    "land_morale": 0.1
+   }
+  },
+  "TUR": {
+   "name": "Ottoman ideas",
+   "traditions": {
+    "manpower": 0.2,
+    "prestige_monthly": 0.05
+   },
+   "ideas": [
+    {
+     "name": "Timar holdings",
+     "modifiers": {
+      "land_upkeep": -0.1
+     }
+    },
+    {
+     "name": "Imperial arsenal",
+     "modifiers": {
+      "recruit_cost": -0.1
+     }
+    },
+    {
+     "name": "Divan council",
+     "modifiers": {
+      "adm_monthly": 1
+     }
+    },
+    {
+     "name": "Provincial ayans",
+     "modifiers": {
+      "tax_income": 0.05
+     }
+    },
+    {
+     "name": "Danube fortresses",
+     "modifiers": {
+      "fort_defense": 0.2
+     }
+    },
+    {
+     "name": "Nizam reforms",
+     "modifiers": {
+      "land_combat": 0.05
+     }
+    },
+    {
+     "name": "Sublime Porte",
+     "modifiers": {
+      "improve_relations": 0.2
+     }
+    }
+   ],
+   "ambition": {
+    "land_morale": 0.1
+   }
+  },
+  "NED": {
+   "name": "Dutch ideas",
+   "traditions": {
+    "trade_income": 0.15,
+    "interest": -0.25
+   },
+   "ideas": [
+    {
+     "name": "Amsterdam exchange",
+     "modifiers": {
+      "trade_income": 0.1
+     }
+    },
+    {
+     "name": "Polders",
+     "modifiers": {
+      "development_cost": -0.1
+     }
+    },
+    {
+     "name": "Fluyt fleets",
+     "modifiers": {
+      "ship_cost": -0.1
+     }
+    },
+    {
+     "name": "Barrier fortresses",
+     "modifiers": {
+      "fort_defense": 0.2
+     }
+    },
+    {
+     "name": "Republican tolerance",
+     "modifiers": {
+      "stability_cost": -0.1
+     }
+    },
+    {
+     "name": "Staple market",
+     "modifiers": {
+      "production_income": 0.1
+     }
+    },
+    {
+     "name": "Admiralties",
+     "modifiers": {
+      "naval_combat": 0.1
+     }
+    }
+   ],
+   "ambition": {
+    "trade_income": 0.1
+   }
+  },
+  "SWE": {
+   "name": "Swedish ideas",
+   "traditions": {
+    "land_morale": 0.1,
+    "manpower_recovery": 0.1
+   },
+   "ideas": [
+    {
+     "name": "Allotment system",
+     "modifiers": {
+      "land_upkeep": -0.1
+     }
+    },
+    {
+     "name": "Copper mines",
+     "modifiers": {
+      "production_income": 0.1
+     }
+    },
+    {
+     "name": "Riksdag of estates",
+     "modifiers": {
+      "stability_cost": -0.1
+     }
+    },
+    {
+     "name": "Archipelago fleet",
+     "modifiers": {
+      "naval_combat": 0.1
+     }
+    },
+    {
+     "name": "Carolean drill",
+     "modifiers": {
+      "land_combat": 0.05
+     }
+    },
+    {
+     "name": "Linnaean science",
+     "modifiers": {
+      "technology_cost": -0.05
+     }
+    },
+    {
+     "name": "Baltic dominion",
+     "modifiers": {
+      "prestige_monthly": 0.05
+     }
+    }
+   ],
+   "ambition": {
+    "land_combat": 0.05
+   }
+  },
+  "POR": {
+   "name": "Portuguese ideas",
+   "traditions": {
+    "trade_income": 0.1,
+    "naval_morale": 0.1
+   },
+   "ideas": [
+    {
+     "name": "Pombaline reforms",
+     "modifiers": {
+      "tax_income": 0.05
+     }
+    },
+    {
+     "name": "Brazilian gold",
+     "modifiers": {
+      "trade_income": 0.1
+     }
+    },
+    {
+     "name": "Lisbon rebuilt",
+     "modifiers": {
+      "development_cost": -0.1
+     }
+    },
+    {
+     "name": "Royal college of nobles",
+     "modifiers": {
+      "advisor_cost": -0.15
+     }
+    },
+    {
+     "name": "Carreira da Índia",
+     "modifiers": {
+      "naval_upkeep": -0.1
+     }
+    },
+    {
+     "name": "Wine treaty",
+     "modifiers": {
+      "production_income": 0.1
+     }
+    },
+    {
+     "name": "Atlantic sentinel",
+     "modifiers": {
+      "naval_force_limit": 0.2
+     }
+    }
+   ],
+   "ambition": {
+    "trade_income": 0.1
+   }
+  },
+  "QNG": {
+   "name": "Qing ideas",
+   "traditions": {
+    "tax_income": 0.1,
+    "manpower": 0.15
+   },
+   "ideas": [
+    {
+     "name": "Eight banners",
+     "modifiers": {
+      "land_morale": 0.05
+     }
+    },
+    {
+     "name": "Grand secretariat",
+     "modifiers": {
+      "adm_monthly": 1
+     }
+    },
+    {
+     "name": "Canton system",
+     "modifiers": {
+      "trade_income": 0.1
+     }
+    },
+    {
+     "name": "Granary network",
+     "modifiers": {
+      "attrition": -0.2
+     }
+    },
+    {
+     "name": "Imperial examinations",
+     "modifiers": {
+      "advisor_cost": -0.2
+     }
+    },
+    {
+     "name": "Frontier garrisons",
+     "modifiers": {
+      "fort_defense": 0.2
+     }
+    },
+    {
+     "name": "Mandate of heaven",
+     "modifiers": {
+      "stability_cost": -0.15
+     }
+    }
+   ],
+   "ambition": {
+    "development_cost": -0.1
+   }
+  },
+  "MUG": {
+   "name": "Mughal ideas",
+   "traditions": {
+    "tax_income": 0.1,
+    "manpower": 0.15
+   },
+   "ideas": [
+    {
+     "name": "Mansabdari ranks",
+     "modifiers": {
+      "force_limit": 0.1
+     }
+    },
+    {
+     "name": "Zabt revenue",
+     "modifiers": {
+      "tax_income": 0.05
+     }
+    },
+    {
+     "name": "Imperial patronage",
+     "modifiers": {
+      "prestige_monthly": 0.05
+     }
+    },
+    {
+     "name": "Karkhanas",
+     "modifiers": {
+      "production_income": 0.1
+     }
+    },
+    {
+     "name": "Elephant corps",
+     "modifiers": {
+      "land_combat": 0.05
+     }
+    },
+    {
+     "name": "Subahdars",
+     "modifiers": {
+      "adm_monthly": 1
+     }
+    },
+    {
+     "name": "Peacock throne",
+     "modifiers": {
+      "prestige_monthly": 0.05
+     }
+    }
+   ],
+   "ambition": {
+    "manpower_recovery": 0.15
+   }
+  },
+  "JAP": {
+   "name": "Japanese ideas",
+   "traditions": {
+    "stability_cost": -0.15,
+    "land_morale": 0.1
+   },
+   "ideas": [
+    {
+     "name": "Sankin-kōtai",
+     "modifiers": {
+      "tax_income": 0.05
+     }
+    },
+    {
+     "name": "Closed country",
+     "modifiers": {
+      "stability_cost": -0.1
+     }
+    },
+    {
+     "name": "Domain schools",
+     "modifiers": {
+      "technology_cost": -0.05
+     }
+    },
+    {
+     "name": "Rice brokers of Ōsaka",
+     "modifiers": {
+      "production_income": 0.1
+     }
+    },
+    {
+     "name": "Samurai bureaucracy",
+     "modifiers": {
+      "adm_monthly": 1
+     }
+    },
+    {
+     "name": "Dutch learning",
+     "modifiers": {
+      "technology_cost": -0.05
+     }
+    },
+    {
+     "name": "Coastal batteries",
+     "modifiers": {
+      "fort_defense": 0.2
+     }
+    }
+   ],
+   "ambition": {
+    "development_cost": -0.1
+   }
+  }
+ },
+ "by_religion_group": {
+  "christian": {
+   "name": "European ideas",
+   "traditions": {
+    "tax_income": 0.05,
+    "land_morale": 0.05
+   },
+   "ideas": [
+    {
+     "name": "Court officials",
+     "modifiers": {
+      "adm_monthly": 1
+     }
+    },
+    {
+     "name": "Standing regiments",
+     "modifiers": {
+      "land_morale": 0.05
+     }
+    },
+    {
+     "name": "Town charters",
+     "modifiers": {
+      "production_income": 0.05
+     }
+    },
+    {
+     "name": "Diplomatic service",
+     "modifiers": {
+      "improve_relations": 0.2
+     }
+    },
+    {
+     "name": "Royal manufactories",
+     "modifiers": {
+      "production_income": 0.05
+     }
+    },
+    {
+     "name": "Fortified towns",
+     "modifiers": {
+      "fort_defense": 0.15
+     }
+    },
+    {
+     "name": "Enlightened ministers",
+     "modifiers": {
+      "technology_cost": -0.05
+     }
+    }
+   ],
+   "ambition": {
+    "tax_income": 0.05
+   }
+  },
+  "muslim": {
+   "name": "Islamic ideas",
+   "traditions": {
+    "manpower": 0.1,
+    "stability_cost": -0.1
+   },
+   "ideas": [
+    {
+     "name": "Waqf endowments",
+     "modifiers": {
+      "development_cost": -0.05
+     }
+    },
+    {
+     "name": "Tribal levies",
+     "modifiers": {
+      "manpower_recovery": 0.1
+     }
+    },
+    {
+     "name": "Caravan routes",
+     "modifiers": {
+      "trade_income": 0.1
+     }
+    },
+    {
+     "name": "Ulema council",
+     "modifiers": {
+      "stability_cost": -0.1
+     }
+    },
+    {
+     "name": "Mounted warriors",
+     "modifiers": {
+      "land_combat": 0.05
+     }
+    },
+    {
+     "name": "Bazaar towns",
+     "modifiers": {
+      "production_income": 0.05
+     }
+    },
+    {
+     "name": "Holy war",
+     "modifiers": {
+      "land_morale": 0.1
+     }
+    }
+   ],
+   "ambition": {
+    "manpower": 0.1
+   }
+  },
+  "dharmic": {
+   "name": "South Asian ideas",
+   "traditions": {
+    "tax_income": 0.05,
+    "manpower": 0.15
+   },
+   "ideas": [
+    {
+     "name": "Zamindari",
+     "modifiers": {
+      "tax_income": 0.05
+     }
+    },
+    {
+     "name": "War elephants",
+     "modifiers": {
+      "land_combat": 0.05
+     }
+    },
+    {
+     "name": "Temple towns",
+     "modifiers": {
+      "development_cost": -0.05
+     }
+    },
+    {
+     "name": "Hill forts",
+     "modifiers": {
+      "fort_defense": 0.2
+     }
+    },
+    {
+     "name": "Cotton weavers",
+     "modifiers": {
+      "production_income": 0.1
+     }
+    },
+    {
+     "name": "European advisers",
+     "modifiers": {
+      "technology_cost": -0.05
+     }
+    },
+    {
+     "name": "Light horse raids",
+     "modifiers": {
+      "movement_speed": 0.1
+     }
+    }
+   ],
+   "ambition": {
+    "manpower_recovery": 0.1
+   }
+  },
+  "eastern": {
+   "name": "East Asian ideas",
+   "traditions": {
+    "stability_cost": -0.1,
+    "tax_income": 0.05
+   },
+   "ideas": [
+    {
+     "name": "Scholar officials",
+     "modifiers": {
+      "adm_monthly": 1
+     }
+    },
+    {
+     "name": "Rice terraces",
+     "modifiers": {
+      "development_cost": -0.05
+     }
+    },
+    {
+     "name": "Tributary trade",
+     "modifiers": {
+      "trade_income": 0.1
+     }
+    },
+    {
+     "name": "Garrison towns",
+     "modifiers": {
+      "fort_defense": 0.15
+     }
+    },
+    {
+     "name": "Village militia",
+     "modifiers": {
+      "manpower": 0.15
+     }
+    },
+    {
+     "name": "Imperial workshops",
+     "modifiers": {
+      "production_income": 0.05
+     }
+    },
+    {
+     "name": "Harmony",
+     "modifiers": {
+      "stability_cost": -0.1
+     }
+    }
+   ],
+   "ambition": {
+    "tax_income": 0.05
+   }
+  },
+  "default": {
+   "name": "Tribal ideas",
+   "traditions": {
+    "manpower": 0.2,
+    "attrition": -0.15
+   },
+   "ideas": [
+    {
+     "name": "War bands",
+     "modifiers": {
+      "land_morale": 0.05
+     }
+    },
+    {
+     "name": "Council of elders",
+     "modifiers": {
+      "stability_cost": -0.1
+     }
+    },
+    {
+     "name": "Hunting grounds",
+     "modifiers": {
+      "attrition": -0.15
+     }
+    },
+    {
+     "name": "Trade with outsiders",
+     "modifiers": {
+      "trade_income": 0.1
+     }
+    },
+    {
+     "name": "Raiding",
+     "modifiers": {
+      "movement_speed": 0.1
+     }
+    },
+    {
+     "name": "Sacred lands",
+     "modifiers": {
+      "fort_defense": 0.15
+     }
+    },
+    {
+     "name": "Confederacy",
+     "modifiers": {
+      "improve_relations": 0.2
+     }
+    }
+   ],
+   "ambition": {
+    "manpower": 0.15
+   }
+  }
+ }
+}

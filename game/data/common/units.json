@@ -13,9 +13,6 @@
  },
  "rules": {
   "base_morale": 2.5,
-  "morale_per_mil_tech": 0.08,
-  "combat_per_mil_tech": 0.04,
-  "naval_per_dip_tech": 0.04,
   "combat_width": 24,
   "casualties_per_power": 16.0,
   "morale_damage_per_power": 0.06,
@@ -39,7 +36,18 @@
   "manpower_recovery_months": 120,
   "reinforce_per_month": 0.12,
   "repair_per_month": 0.1,
-  "attrition_hostile_monthly": 0.02,
+  "attrition_hostile_monthly": 0.01,
+  "leader_cost_mil": 50,
+  "leader_pip_roll_bonus": 1,
+  "leader_siege_per_pip": 0.15,
+  "leader_max_per_country": 6,
+  "leader_death_chance_monthly": 0.0015,
+  "leader_battle_death_chance": 0.02,
+  "supply_base": 5,
+  "supply_per_development": 0.6,
+  "supply_friendly_factor": 1.5,
+  "attrition_per_over_supply": 0.05,
+  "attrition_max_over_supply": 0.06,
   "attrition_at_sea_without_transport_daily": 0.02
  }
 }

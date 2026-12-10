@@ -1,0 +1,19 @@
+{
+ "_comment": "Idea groups held on the start date: tag -> {group: ideas taken}. Countries not listed are given groups by the AI with a few ideas each. Game estimates, not history.",
+ "countries": {
+  "GBR": {"maritime": 7, "trade": 6, "commerce": 4},
+  "FRA": {"drill": 5, "statecraft": 6, "diplomacy": 3},
+  "SPA": {"exploration": 7, "trade": 4, "faith": 3},
+  "POR": {"exploration": 7, "maritime": 4, "trade": 3},
+  "NED": {"trade": 7, "maritime": 6, "commerce": 5},
+  "PRU": {"drill": 7, "levies": 5, "statecraft": 3},
+  "HAB": {"statecraft": 5, "defence": 4, "diplomacy": 4},
+  "RUS": {"levies": 6, "statecraft": 3, "offence": 3},
+  "TUR": {"levies": 7, "faith": 4, "defence": 2},
+  "SWE": {"drill": 5, "defence": 3, "statecraft": 2},
+  "DEN": {"maritime": 4, "trade": 3, "statecraft": 2},
+  "QNG": {"statecraft": 7, "levies": 4, "defence": 4},
+  "MUG": {"levies": 5, "statecraft": 4, "faith": 3},
+  "JAP": {"statecraft": 6, "defence": 5, "faith": 2}
+ }
+}

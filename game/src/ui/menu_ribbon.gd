@@ -2,12 +2,12 @@ class_name MenuRibbon
 extends PanelContainer
 ## Column of buttons under the top bar that open the tabs of the nation screen.
 
-const ENTRIES := [["court", "Court", "Ruler and power"], ["government", "Govern", "Government and stability"],
+const ENTRIES := [["court", "Court", "Ruler, power and advisors"], ["government", "Govern", "Government and stability"],
 	["economy", "Economy", "Ledger, taxes and loans (T)"], ["trade", "Trade", "Trade income"],
-	["technology", "Tech", "Technology"], ["ideas", "Ideas", "Idea groups"],
-	["military", "Military", "Armies, fleets and recruitment"], ["diplomacy", "Diplo", "Allies, wars and relations"],
+	["technology", "Tech", "Technology"], ["ideas", "Ideas", "National ideas and idea groups"],
+	["military", "Military", "Armies, fleets, generals and admirals"], ["diplomacy", "Diplo", "Allies, wars and relations"],
 	["religion", "Faith", "Religion"], ["subjects", "Subjects", "Vassals and unions"],
-	["missions", "Missions", "Goals for your nation"], ["ledger", "Ledger", "Compare nations"]]
+	["decisions", "Decisions", "Decisions and recent events"], ["ledger", "Ledger", "Compare nations"]]
 
 
 func _ready() -> void:

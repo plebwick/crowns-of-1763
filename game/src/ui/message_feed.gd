@@ -33,13 +33,13 @@ static func is_relevant(country: int, category: StringName) -> bool:
 	if category == &"peace_offer":
 		return country == me
 	var c := Game.world.get_country(country)
-	if category == &"court" and c and c.major:
+	if category == &"ruler" and c and c.major:
 		return true
 	if category == &"battle":
 		return true
 	var dip := Game.diplomacy()
 	if dip and me >= 0 and country >= 0 and (dip.is_allied(me, country) or dip.at_war(me, country)):
-		return category != &"tech"
+		return category in [&"ruler", &"court"]
 	return false
 
 

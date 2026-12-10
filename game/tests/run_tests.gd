@@ -25,6 +25,7 @@ func _initialize() -> void:
 		test_province_data(world)
 		test_economy(world)
 		test_military(world)
+		test_realm_systems(world)
 		test_simulation(world)
 	print("%d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures else 0)
@@ -218,6 +219,110 @@ func _days(sim: Simulation, w: World, n: int) -> void:
 		sim.tick(w.date, f)
 
 
+## Modifiers, buildings, ideas, advisors, leaders, events and decisions.
+func test_realm_systems(w: World) -> void:
+	DataLoader.apply_scenario(w, w.scenario_path)
+	var sim := Simulation.create_default(w)
+	var mods := sim.get_system(&"modifiers") as ModifierSystem
+	var eco := sim.get_system(&"economy") as EconomySystem
+	var mil := sim.get_system(&"military") as MilitarySystem
+	var bs := sim.get_system(&"buildings") as BuildingSystem
+	var ideas := sim.get_system(&"ideas") as IdeaSystem
+	var adv := sim.get_system(&"advisors") as AdvisorSystem
+	var ls := sim.get_system(&"leaders") as LeaderSystem
+	var ev := sim.get_system(&"events") as EventSystem
+	var realm := sim.get_system(&"realm") as RealmSystem
+	var gbr := w.country_by_tag("GBR")
+	var gi := gbr.index
+	w.player = gi
+	# modifiers: stored sources add up and expire
+	var before := mods.country(gi, &"tax_income")
+	mods.add_country(gi, "test", "Test", {"tax_income": 0.5}, 2)
+	check(is_equal_approx(mods.country(gi, &"tax_income"), before + 0.5), "country modifier adds up")
+	check(mods.country_tooltip(gi, &"tax_income").contains("Test"), "modifier tooltip names its source")
+	var inc0: float = eco.compute_ledger(gi)[&"tax"]
+	mods.remove_country(gi, "test")
+	check(eco.compute_ledger(gi)[&"tax"] < inc0, "tax income follows the modifier")
+	mods.add_country(gi, "short", "Short", {"tax_income": 0.1}, 1)
+	for i in 40:
+		sim.tick(w.date, w.date.advance_day())
+	check(not mods.has_country(gi, "short"), "timed modifier expires")
+	# buildings: forts are buildings; seeded at capitals
+	check(mil.fort_level(gbr.capital) == 2, "London has a star fort")
+	check(bs.has_building(gbr.capital, "temple"), "capital starts with a temple")
+	var pid := 0
+	for p in gbr.provinces:
+		if bs.buildings_in(p).is_empty() and w.provinces[p].controller == gi:
+			pid = p
+			break
+	check(pid != 0, "found an empty British province")
+	eco.treasury[gi] = 10000.0
+	var tax0 := eco.yield_tax[pid]
+	check(bs.build(gi, pid, "temple"), "can build a temple")
+	check(not bs.can_build(gi, pid, "workshop"), "one construction at a time")
+	for m in 13:
+		bs.on_month(w.date)
+	check(bs.has_building(pid, "temple"), "temple completes")
+	check(eco.yield_tax[pid] > tax0 * 1.3, "temple raises local tax (%.2f -> %.2f)" % [tax0, eco.yield_tax[pid]])
+	check(eco.compute_ledger(gi)[&"forts"] > 0.0, "forts cost maintenance")
+	# ideas
+	check(ideas.taken(gi, "maritime") == 7, "Britain starts with maritime ideas complete")
+	check(mods.country(gi, &"naval_morale") > 0.2, "maritime and traditions raise naval morale")
+	var spare := ""
+	for e: Array in ideas.picked[gi]:
+		if e[1] < 7:
+			spare = e[0]
+	realm.power[gi * 3 + ideas.group_kind(spare)] = 999.0
+	var n0 := ideas.taken(gi, spare)
+	check(ideas.take_idea(gi, spare) and ideas.taken(gi, spare) == n0 + 1, "can adopt an idea")
+	# advisors
+	var cand: Dictionary = adv.candidates(gi, 0)[0]
+	var adm0 := realm.monthly_points(gi, RealmSystem.ADM)
+	adv.dismiss(gi, 0)
+	var adm1 := realm.monthly_points(gi, RealmSystem.ADM)
+	check(adm1 < adm0 or adv.advisor(gi, 0).is_empty(), "dismissing an advisor costs power")
+	check(adv.hire(gi, cand), "can hire an advisor")
+	check(is_equal_approx(realm.monthly_points(gi, RealmSystem.ADM), adm1 + float(cand["skill"])), "advisor adds skill to monthly power")
+	check(eco.compute_ledger(gi)[&"advisors"] > 0.0, "advisors are paid")
+	# leaders
+	var army := mil.armies_of(gi)[0]
+	realm.power[gi * 3 + RealmSystem.MIL] = 500.0
+	ls.unassign(army)
+	check(ls.ensure_leader(army) and ls.of_army(army) != null, "a general takes command")
+	# events and decisions
+	check(ev.events.size() >= 30 and ev.decisions.size() >= 10, "events and decisions load (%d, %d)" % [ev.events.size(), ev.decisions.size()])
+	ev.pending.clear()
+	check(ev.fire_by_id("gbr_war_debts", gi) and ev.pending.size() == 1, "player event waits for an answer")
+	var t0 := eco.treasury[gi]
+	ev.choose(ev.pending[0], 0)
+	check(eco.treasury[gi] > t0 and ev.engine.country_flags[gi].has("colonial_taxation"), "event option applies effects")
+	check(ev.engine.check({"has_flag": "colonial_taxation", "year": {">=": 1763}, "not": {"at_war": true}}, gi), "conditions evaluate")
+	var dec: Dictionary = {}
+	for x in ev.decisions:
+		if x["id"] == "royal_academy":
+			dec = x
+	eco.treasury[gi] = 1000.0
+	check(ev.can_take(dec, gi) and ev.take(dec, gi), "decision can be enacted")
+	check(mods.has_country(gi, "royal_academy") and not ev.can_take(dec, gi), "decision applies once")
+	for e in ev.events:
+		for o: Dictionary in e.get("options", []):
+			ev.engine.describe(o.get("effects"), gi)
+	# save and load the new systems
+	var saved := sim.save_state()
+	var sim2 := Simulation.create_default(w)
+	sim2.load_state(JSON.parse_string(JSON.stringify(saved)))
+	var bs2 := sim2.get_system(&"buildings") as BuildingSystem
+	var ideas2 := sim2.get_system(&"ideas") as IdeaSystem
+	var mods2 := sim2.get_system(&"modifiers") as ModifierSystem
+	check(bs2.has_building(pid, "temple"), "buildings survive saving")
+	check(ideas2.taken(gi, spare) == n0 + 1, "ideas survive saving")
+	check(mods2.has_country(gi, "royal_academy"), "event modifiers survive saving")
+	check((sim2.get_system(&"events") as EventSystem).taken.has("GBR:royal_academy"), "decisions survive saving")
+	check((sim2.get_system(&"leaders") as LeaderSystem).of_army((sim2.get_system(&"military") as MilitarySystem).get_army(army.id)) != null,
+		"leaders survive saving")
+	w.player = -1
+
+
 func test_military(w: World) -> void:
 	DataLoader.apply_scenario(w, w.scenario_path)
 	var sim := Simulation.create_default(w)
@@ -268,7 +373,7 @@ func test_military(w: World) -> void:
 		guard += 1
 	check(army.location == calais, "army arrives in Calais (%d days)" % guard)
 	_days(sim, w, int(mil.siege_days_needed(calais)) + 20)
-	check(w.provinces[calais].controller == gbr.index, "Calais occupied (fort %d)" % mil.fort_level[calais])
+	check(w.provinces[calais].controller == gbr.index, "Calais occupied (fort %d)" % mil.fort_level(calais))
 	check(dip.demandable(war, 0).has(calais) and dip.province_cost(war, calais) >= 1.0, "occupied Calais can be demanded")
 	# battle: drop a French army on top
 	var units: Array[Regiment] = []

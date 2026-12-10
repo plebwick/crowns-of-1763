@@ -6,11 +6,16 @@ extends PanelContainer
 ## when the month turns, which keeps each tab simple.
 
 const TABS := ["court", "government", "economy", "trade", "technology", "ideas", "military",
-	"diplomacy", "religion", "subjects", "missions", "ledger"]
+	"diplomacy", "religion", "subjects", "decisions", "ledger"]
 const TAB_LABELS := {
 	"court": "Court", "government": "Government", "economy": "Economy", "trade": "Trade",
 	"technology": "Technology", "ideas": "Ideas", "military": "Military", "diplomacy": "Diplomacy",
-	"religion": "Religion", "subjects": "Subjects", "missions": "Missions", "ledger": "Ledger",
+	"religion": "Religion", "subjects": "Subjects", "decisions": "Decisions", "ledger": "Ledger",
+}
+## Tabs implemented as NationTab subclasses in src/ui/nation/. Tabs not listed
+## here are still built by the _tab_<id> methods below.
+var tab_classes := {
+	"court": CourtTab, "ideas": IdeasTab, "decisions": DecisionsTab,
 }
 
 var country := -1
@@ -22,7 +27,7 @@ var _economy_panel: EconomyPanel
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(940, 620)
+	custom_minimum_size = Vector2(980, 700)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	add_child(box)
@@ -102,7 +107,12 @@ func refresh() -> void:
 	if id == "economy":
 		_economy_panel = null
 	UiTheme.clear(page)
-	call("_tab_" + id, page, c)
+	if tab_classes.has(id):
+		var tab: NationTab = tab_classes[id].new()
+		tab.window = self
+		tab.build(page, c)
+	else:
+		call("_tab_" + id, page, c)
 
 
 # --- helpers -------------------------------------------------------------------
@@ -168,31 +178,6 @@ func _rank(c: Country) -> String:
 
 # --- tabs ------------------------------------------------------------------------
 
-func _tab_court(page: VBoxContainer, c: Country) -> void:
-	var realm := Game.realm()
-	var ci := c.index
-	var r: Dictionary = realm.rulers[ci]
-	var cols := _columns(page)
-	cols[0].add_child(UiTheme.section("Ruler"))
-	cols[0].add_child(UiTheme.title_label(r["name"], 20))
-	_row(cols[0], "Age", str(realm.ruler_age(ci)))
-	for k in 3:
-		var key: String = RealmSystem.KINDS[k]
-		_row(cols[0], RealmSystem.KIND_LABELS[k] + " skill", "%d / 6" % int(r[key]),
-			"Adds %d %s power a month." % [int(r[key]), key.to_upper()])
-	cols[0].add_child(HSeparator.new())
-	cols[0].add_child(UiTheme.section("Heir"))
-	_placeholder(cols[0], "Succession, heirs and consorts arrive in a later version. When a ruler dies, a new one takes the throne.")
-	cols[1].add_child(UiTheme.section("Power"))
-	for k in 3:
-		_row(cols[1], RealmSystem.KIND_LABELS[k] + " power", "%d  (+%d / month)" % [
-			int(realm.points(ci, k)), int(realm.monthly_points(ci, k))])
-	_row(cols[1], "Prestige", "%d" % roundi(realm.prestige[ci]), "", UiTheme.good_bad(realm.prestige[ci]))
-	cols[1].add_child(HSeparator.new())
-	cols[1].add_child(UiTheme.section("Advisors"))
-	_placeholder(cols[1], "Advisors (a treasurer, a diplomat, a general) will add power and bonuses. Coming later.")
-
-
 func _tab_government(page: VBoxContainer, c: Country) -> void:
 	var realm := Game.realm()
 	var ci := c.index
@@ -225,8 +210,19 @@ func _tab_government(page: VBoxContainer, c: Country) -> void:
 			refresh())
 		b2.disabled = not realm.can_reduce_war_exhaustion(ci)
 		cols[1].add_child(b2)
-	_row(cols[1], "Income modifier", "%+d%%" % roundi((realm.tax_modifier(ci) - 1.0) * 100.0),
+	_row(cols[1], "Income modifier", "%+d%%" % roundi(Game.mods().country(ci, &"tax_income") * 100.0),
 		"From stability, prestige, war exhaustion and administrative technology.")
+	page.add_child(HSeparator.new())
+	page.add_child(UiTheme.section("Active modifiers"))
+	var srcs := Game.mods().country_sources(ci)
+	if srcs.is_empty():
+		page.add_child(UiTheme.dim_label("None."))
+	for s: Dictionary in srcs:
+		if (s["values"] as Dictionary).is_empty():
+			continue
+		var l := UiTheme.label("%s: %s" % [s["label"], Game.mods().describe(s["values"])], 13)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		page.add_child(l)
 	page.add_child(HSeparator.new())
 	page.add_child(UiTheme.section("Reforms and estates"))
 	_placeholder(page, "Government reforms, estates (nobility, clergy, burghers) and their privileges will live here. The revolutionary era can change governments when these arrive.")
@@ -288,26 +284,6 @@ func _tab_technology(page: VBoxContainer, c: Country) -> void:
 	_placeholder(page, "Ideas that spread across the world (the Enlightenment, manufactories, the revolution in industry) will change technology costs here.")
 
 
-func _tab_ideas(page: VBoxContainer, _c: Country) -> void:
-	page.add_child(UiTheme.section("National traditions"))
-	_placeholder(page, "Each nation will have its own traditions and ambitions.")
-	page.add_child(UiTheme.section("Idea groups"))
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	for g in ["Administration", "Economy", "Commerce", "Exploration", "Diplomacy", "Influence",
-			"Espionage", "Maritime", "Offense", "Defense", "Quantity", "Quality",
-			"Religion", "Humanism", "Innovation", "Enlightenment"]:
-		var b := Button.new()
-		b.text = g + "\n(locked)"
-		b.custom_minimum_size = Vector2(190, 54)
-		b.disabled = true
-		b.tooltip_text = "Idea groups arrive in a later version."
-		grid.add_child(b)
-	page.add_child(grid)
-
-
 func _tab_military(page: VBoxContainer, c: Country) -> void:
 	var mil := Game.military()
 	var realm := Game.realm()
@@ -318,11 +294,11 @@ func _tab_military(page: VBoxContainer, c: Country) -> void:
 		"Regiments over the force limit cost double upkeep.")
 	_row(cols[0], "Manpower", "%s / %s" % [UiTheme.short_number(mil.manpower[ci]), UiTheme.short_number(mil.max_manpower(ci))])
 	_row(cols[0], "Morale", "%.2f" % mil.max_morale_of(ci), "From military technology and army maintenance.")
-	_row(cols[0], "Land combat", "%+d%%" % roundi((realm.land_combat_modifier(ci) - 1.0) * 100.0))
+	_row(cols[0], "Land combat", "%+d%%" % roundi(Game.mods().country(ci, &"land_combat") * 100.0))
 	cols[1].add_child(UiTheme.section("Naval forces"))
 	_row(cols[1], "Ships", "%d / %d" % [mil.regiment_count(ci, true), mil.naval_force_limit(ci)])
 	_row(cols[1], "Sailors", "%s / %s" % [UiTheme.short_number(mil.sailors[ci]), UiTheme.short_number(mil.max_sailors(ci))])
-	_row(cols[1], "Naval combat", "%+d%%" % roundi((realm.naval_combat_modifier(ci) - 1.0) * 100.0))
+	_row(cols[1], "Naval combat", "%+d%%" % roundi(Game.mods().country(ci, &"naval_combat") * 100.0))
 	page.add_child(HSeparator.new())
 	for naval in [false, true]:
 		page.add_child(UiTheme.section("Fleets" if naval else "Armies"))
@@ -359,7 +335,24 @@ func _tab_military(page: VBoxContainer, c: Country) -> void:
 					"%d days" % int(item["days_left"]))
 	page.add_child(HSeparator.new())
 	page.add_child(UiTheme.section("Generals and admirals"))
-	_placeholder(page, "Leaders with fire, shock and manoeuvre skills will command your stacks. Recruit units by selecting one of your provinces.")
+	var ls := Game.leaders()
+	for naval in [false, true]:
+		for l in ls.leaders_of(ci, naval):
+			var a := ls.army_of(l)
+			_row(page, "%s  (%s)" % [l.title(), l.pips_text()], "commands %s" % a.name if a else "unassigned",
+				"Fire / shock / manoeuvre%s. Age %d." % ["" if naval else " / siege", Game.world.date.year - l.born])
+	if ls.leaders_of(ci, false).is_empty() and ls.leaders_of(ci, true).is_empty():
+		page.add_child(UiTheme.dim_label("No leaders in service."))
+	if _mine():
+		var h := HBoxContainer.new()
+		for naval in [false, true]:
+			var nv: bool = naval
+			var b := UiTheme.button("Recruit %s (%d MIL)" % ["admiral" if naval else "general", roundi(ls.recruit_cost(ci))], func() -> void:
+				ls.recruit(ci, nv)
+				refresh(), "A leader with random skills. Assign leaders from the army panel.")
+			b.disabled = not ls.can_recruit(ci, naval)
+			h.add_child(b)
+		page.add_child(h)
 
 
 func _tab_diplomacy(page: VBoxContainer, c: Country) -> void:
@@ -449,9 +442,9 @@ func _foreign_diplomacy(page: VBoxContainer, c: Country) -> void:
 	_row(cols[0], "Ruler", "%s (%d/%d/%d)" % [realm.rulers[ci]["name"], int(realm.rulers[ci]["adm"]), int(realm.rulers[ci]["dip"]), int(realm.rulers[ci]["mil"])])
 	_row(cols[0], "Government", c.government_label())
 	_row(cols[0], "Development", str(c.total_development(Game.world)))
-	_row(cols[0], "Army", "%s men (%d regiments)" % [UiTheme.short_number(mil.land_power(ci) * 1000.0 / maxf(realm.land_combat_modifier(ci), 0.01)), mil.regiment_count(ci, false)])
+	_row(cols[0], "Army", "%s men (%d regiments)" % [UiTheme.short_number(mil.land_power(ci) * 1000.0 / maxf(1.0 + Game.mods().country(ci, &"land_combat"), 0.01)), mil.regiment_count(ci, false)])
 	_row(cols[0], "Navy", "%d ships" % mil.regiment_count(ci, true))
-	_row(cols[0], "Your army", "%s men" % UiTheme.short_number(mil.land_power(me) * 1000.0 / maxf(realm.land_combat_modifier(me), 0.01)))
+	_row(cols[0], "Your army", "%s men" % UiTheme.short_number(mil.land_power(me) * 1000.0 / maxf(1.0 + Game.mods().country(me, &"land_combat"), 0.01)))
 	cols[1].add_child(UiTheme.section("Actions"))
 	var improve := UiTheme.button("Improve relations (+%d, %d DIP)" % [int(DiplomacySystem.IMPROVE_RELATIONS_AMOUNT), int(DiplomacySystem.IMPROVE_RELATIONS_COST)],
 		func() -> void:
@@ -541,10 +534,6 @@ func _tab_subjects(page: VBoxContainer, c: Country) -> void:
 		page.add_child(h)
 	page.add_child(HSeparator.new())
 	_placeholder(page, "Vassalisation, annexation, colonial nations and liberty desire will be added here. Subjects already follow their overlord into wars.")
-
-
-func _tab_missions(page: VBoxContainer, _c: Country) -> void:
-	_placeholder(page, "Missions and decisions will give each nation goals that fit 1763 without forcing history: settling the Ohio country, reforming the Spanish empire, partitioning Poland, or keeping the American colonies loyal.")
 
 
 func _tab_ledger(page: VBoxContainer, _c: Country) -> void:

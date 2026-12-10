@@ -6,7 +6,7 @@ enum State { LOADING, MAIN_MENU, COUNTRY_SELECT, PLAYING }
 
 const SAVE_DIR := "user://saves/"
 const QUICKSAVE := "user://saves/quicksave.json"
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 
 var state: State = State.LOADING
 var world: World
@@ -36,10 +36,18 @@ func load_world() -> bool:
 		if messages.size() > 300:
 			messages.pop_front()
 		Events.message.emit(ci, t, cat))
-	simulation = Simulation.create_default(world)
+	_make_simulation()
 	Clock.reset(world)
 	Events.world_loaded.emit()
 	return true
+
+
+func _make_simulation() -> void:
+	simulation = Simulation.create_default(world)
+	var ev := events()
+	if ev:
+		print("Content: %d events, %d decisions" % [ev.events.size(), ev.decisions.size()])
+		ev.player_event.connect(func(entry: Dictionary) -> void: Events.game_event.emit(entry))
 
 
 func set_state(s: State) -> void:
@@ -51,7 +59,7 @@ func set_state(s: State) -> void:
 ## Restores the scenario's start position (used for New Game).
 func reset_to_scenario() -> void:
 	DataLoader.apply_scenario(world, scenario_path)
-	simulation = Simulation.create_default(world)
+	_make_simulation()
 	Clock.reset(world)
 	messages.clear()
 	select_armies([])
@@ -125,7 +133,7 @@ func load_game(path := QUICKSAVE) -> Error:
 			DataLoader.apply_province_state(world, world.provinces[pid], pstate[key])
 	world.rebuild_country_index()
 	world.date = GameDate.parse(data["date"])
-	simulation = Simulation.create_default(world)
+	_make_simulation()
 	simulation.load_state(data.get("systems", {}))
 	messages.clear()
 	select_armies([])
@@ -149,6 +157,30 @@ func diplomacy() -> DiplomacySystem:
 
 func realm() -> RealmSystem:
 	return simulation.get_system(&"realm") as RealmSystem if simulation else null
+
+
+func mods() -> ModifierSystem:
+	return simulation.get_system(&"modifiers") as ModifierSystem if simulation else null
+
+
+func buildings() -> BuildingSystem:
+	return simulation.get_system(&"buildings") as BuildingSystem if simulation else null
+
+
+func ideas() -> IdeaSystem:
+	return simulation.get_system(&"ideas") as IdeaSystem if simulation else null
+
+
+func advisors() -> AdvisorSystem:
+	return simulation.get_system(&"advisors") as AdvisorSystem if simulation else null
+
+
+func leaders() -> LeaderSystem:
+	return simulation.get_system(&"leaders") as LeaderSystem if simulation else null
+
+
+func events() -> EventSystem:
+	return simulation.get_system(&"events") as EventSystem if simulation else null
 
 
 func select_armies(ids: Array) -> void:

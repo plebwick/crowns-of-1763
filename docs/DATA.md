@@ -16,6 +16,14 @@ All content is in `game/data`. JSON is UTF-8.
 | `scenarios/1763/military.json` | by hand | starting armies and fleets |
 | `scenarios/1763/diplomacy.json` | by hand | starting alliances, subjects and opinions |
 | `scenarios/1763/rulers.json` | by hand | rulers on the start date |
+| `common/modifiers.json` | by hand | every modifier key: display name, percent or flat, good or bad |
+| `common/buildings.json` | by hand | buildings (cost, months, requirements, modifiers, upkeep), slots, starting buildings |
+| `common/ideas.json` | by hand | idea groups, idea cost, slot technology levels |
+| `common/national_ideas.json` | by hand | national idea sets by tag, with fallbacks by religion group |
+| `common/advisors.json` | by hand | advisor types, salaries, candidate pool, surnames |
+| `scenarios/1763/ideas.json` | by hand | idea groups held on the start date |
+| `events/*.json` | by hand | events: trigger, mean time to happen, options with effects (see `src/core/script_engine.gd`) |
+| `decisions/*.json` | by hand | decisions: potential, allow, effects |
 | `common/economy.json` | by hand | every economy number: tax/production/trade rates, expenses, loans, development costs |
 | `scenarios/1763/setup.json` → `provinces` | generated, then editable | per province: culture, religion, population (thousands), development |
 | `scenarios/1763/economy.json` | by hand | starting treasury and debt per country, in months of income |

@@ -4,11 +4,18 @@
  "stability": {"min": -3, "max": 3, "increase_cost_base": 100, "increase_cost_per_level": 25,
                "tax_per_level": 0.05, "on_bankruptcy": -3, "on_lost_war": -1, "on_declare_war_without_claim": -1},
  "prestige": {"min": -100, "max": 100, "monthly_decay": 0.02, "battle_won": 2.0, "battle_lost": -1.0,
-              "war_won": 15.0, "war_lost": -15.0, "tax_per_point": 0.001},
+              "war_won": 15.0, "war_lost": -15.0, "tax_per_point": 0.001, "morale_per_point": 0.001},
  "war_exhaustion": {"max": 20, "per_battle_thousand_lost": 0.12, "monthly_decay_at_peace": 0.15,
-                    "reduce_cost": 75, "reduce_amount": 2, "tax_per_point": 0.015},
+                    "reduce_cost": 75, "reduce_amount": 2, "tax_per_point": 0.015,
+                    "manpower_recovery_per_point": 0.03},
  "technology": {"max_level": 32, "base_cost": 600, "cost_per_level": 15, "ahead_of_time_penalty": 0.1,
    "start_levels": {"christian": 12, "muslim": 10, "dharmic": 9, "eastern": 9, "default": 6},
+   "modifier_base_level": 12,
+   "modifiers_per_level": {
+     "adm": {"tax_income": 0.03, "production_income": 0.03},
+     "dip": {"trade_income": 0.03, "naval_combat": 0.04, "naval_morale": 0.03},
+     "mil": {"land_combat": 0.04, "land_morale": 0.032}
+   },
    "effects": {
      "adm": "+3% tax and production income per level",
      "dip": "+4% naval combat and +3% trade income per level",

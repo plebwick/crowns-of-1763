@@ -12,6 +12,8 @@ var _economy: Label
 var _develop: Button
 var _military: VBoxContainer
 var _recruit: GridContainer
+var _buildings: VBoxContainer
+var _show_build := false
 var _province := 0
 
 
@@ -57,6 +59,9 @@ func _ready() -> void:
 	_develop.tooltip_text = "Invest in roads, workshops and farmland. Raises development by 1."
 	_develop.pressed.connect(_on_develop)
 	box.add_child(_develop)
+	_buildings = VBoxContainer.new()
+	_buildings.add_theme_constant_override("separation", 4)
+	box.add_child(_buildings)
 	_military = VBoxContainer.new()
 	_military.add_theme_constant_override("separation", 4)
 	box.add_child(_military)
@@ -125,6 +130,7 @@ func show_province(pid: int) -> void:
 	if mine:
 		_develop.text = "Develop (%s %d)" % [eco.symbol, int(eco.develop_cost(pid))]
 		_develop.disabled = not eco.can_develop(Game.player, pid)
+	_fill_buildings(p, c)
 	_fill_military(p, c)
 	show()
 
@@ -136,9 +142,87 @@ func _show_sea(p: Province) -> void:
 	_body.text = "Area: %s km²\nFleets sail here. Armies can cross\nwhen your transports are here." % UiTheme.format_number(p.area_km2)
 	_economy.hide()
 	_develop.hide()
+	UiTheme.clear(_buildings)
 	UiTheme.clear(_recruit)
 	_list_stacks(p)
 	show()
+
+
+func _fill_buildings(p: Province, c: Country) -> void:
+	UiTheme.clear(_buildings)
+	var bs := Game.buildings()
+	if bs == null or c == null:
+		return
+	_buildings.add_child(HSeparator.new())
+	var head := HBoxContainer.new()
+	var t := UiTheme.section("Buildings  %d / %d" % [bs.buildings_in(p.id).size(), bs.slots(p.id)])
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.tooltip_text = "One slot, plus one for every %d development." % int(bs.cfg["slots"]["per_development"])
+	t.mouse_filter = Control.MOUSE_FILTER_PASS
+	head.add_child(t)
+	var mine := c.index == Game.player
+	if mine:
+		var toggle := UiTheme.button("Build ▾" if not _show_build else "Build ▴", func() -> void:
+			_show_build = not _show_build
+			show_province(p.id), "Show the buildings you can construct here")
+		head.add_child(toggle)
+	_buildings.add_child(head)
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 4)
+	flow.add_theme_constant_override("v_separation", 4)
+	for id: String in bs.buildings_in(p.id):
+		var chip := UiTheme.label(" %s " % bs.name_of(id), 13)
+		chip.add_theme_stylebox_override("normal", UiTheme.panel_style(UiTheme.BG_LIGHT, Color(UiTheme.BORDER, 0.6), 3, 2))
+		chip.tooltip_text = Game.mods().describe(bs.defs[id].get("modifiers", {})) + \
+			("\nUpkeep %.1f a month" % float(bs.defs[id]["upkeep"]) if bs.defs[id].has("upkeep") else "")
+		chip.mouse_filter = Control.MOUSE_FILTER_PASS
+		flow.add_child(chip)
+	if bs.buildings_in(p.id).is_empty():
+		flow.add_child(UiTheme.dim_label("None."))
+	_buildings.add_child(flow)
+	var q := bs.in_progress(p.id)
+	if not q.is_empty():
+		var row := HBoxContainer.new()
+		var l := UiTheme.label("Building %s: %d months left" % [bs.name_of(q["id"]), int(q["left"])], 13, UiTheme.ACCENT)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(l)
+		if mine:
+			row.add_child(UiTheme.button("Cancel", func() -> void: bs.cancel(p.id), "Stop construction (no refund)"))
+		_buildings.add_child(row)
+	# local modifiers from events and buildings
+	var extra := []
+	var names := {}
+	for id: String in bs.buildings_in(p.id):
+		names[bs.name_of(id)] = true
+	for src: Dictionary in Game.mods().province_sources(p.id):
+		if not names.has(src["label"]):
+			extra.append("%s: %s" % [src["label"], Game.mods().describe(src["values"])])
+	for e: String in extra:
+		var l2 := UiTheme.label(e, 12, UiTheme.TEXT_DIM)
+		l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_buildings.add_child(l2)
+	if not mine or not _show_build:
+		return
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	var eco := Game.economy()
+	for id in bs.order:
+		var why := bs.build_block_reason(Game.player, p.id, id)
+		if why in ["Already built.", "A better building of this kind stands here."]:
+			continue
+		var d: Dictionary = bs.defs[id]
+		var b := UiTheme.button("%s (%s%d)" % [d["name"], eco.symbol, roundi(bs.cost(Game.player, id))], func() -> void:
+			bs.build(Game.player, p.id, id)
+			show_province(p.id),
+			"%s\n%s\n%d months%s%s" % [d["name"], Game.mods().describe(d.get("modifiers", {})), int(d["months"]),
+				("\nUpkeep %.1f a month" % float(d["upkeep"])) if d.has("upkeep") else "", ("\n" + why) if why != "" else ""])
+		b.disabled = why != ""
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 12)
+		grid.add_child(b)
+	_buildings.add_child(grid)
 
 
 func _list_stacks(p: Province) -> void:
@@ -170,7 +254,7 @@ func _fill_military(p: Province, c: Country) -> void:
 	if mil == null:
 		return
 	var lines := []
-	var f := mil.fort_level[p.id]
+	var f := mil.fort_level(p.id)
 	lines.append("Fort level %d" % f if f > 0 else "No fortress")
 	if p.controller != p.owner and p.controller >= 0:
 		lines.append("Occupied by %s" % world.countries[p.controller].name)
@@ -193,7 +277,7 @@ func _fill_military(p: Province, c: Country) -> void:
 	for t in types:
 		var d := mil.unit_def(t)
 		var why := mil.recruit_block_reason(Game.player, p.id, t)
-		var b := UiTheme.button("%s (%s %d)" % [d["name"], eco.symbol, int(d["cost"])], func() -> void:
+		var b := UiTheme.button("%s (%s %d)" % [d["name"], eco.symbol, roundi(mil.unit_cost(Game.player, t))], func() -> void:
 			mil.recruit(Game.player, p.id, t)
 			show_province(p.id),
 			"%s\nCost %d, upkeep %.2f a month, %d days to %s.%s" % [d["name"], int(d["cost"]), float(d["upkeep"]),

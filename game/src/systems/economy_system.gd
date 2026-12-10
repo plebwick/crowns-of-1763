@@ -13,11 +13,11 @@ const TAX_LEVEL_NAMES := ["Low", "Normal", "High"]
 
 ## Ledger line ids, in display order.
 const INCOME_LINES := [&"tax", &"production", &"trade"]
-const EXPENSE_LINES := [&"court", &"army", &"navy", &"interest"]
+const EXPENSE_LINES := [&"court", &"advisors", &"army", &"navy", &"forts", &"interest"]
 const LINE_LABELS := {
 	&"tax": "Taxes", &"production": "Production", &"trade": "Trade",
-	&"court": "Court and administration", &"army": "Army upkeep", &"navy": "Navy upkeep",
-	&"interest": "Loan interest",
+	&"court": "Court and administration", &"advisors": "Advisor salaries", &"army": "Army upkeep",
+	&"navy": "Navy upkeep", &"forts": "Fort maintenance", &"interest": "Loan interest",
 }
 
 var cfg: Dictionary
@@ -41,6 +41,10 @@ var rng := RandomNumberGenerator.new()
 ## Linked by Simulation.create_default (may be null in isolated tests).
 var realm: RealmSystem
 var military: MilitarySystem
+var mods: ModifierSystem
+## Extra expense lines supplied by other systems: line id -> func(ci) -> float.
+## (advisors, forts...). Keeps the economy unaware of who pays for what.
+var expense_providers := {}
 
 
 func get_id() -> StringName:
@@ -72,6 +76,13 @@ func setup(w: World) -> void:
 	if not world.owner_changed.is_connected(_on_owner_changed):
 		world.owner_changed.connect(_on_owner_changed)
 	recompute_all()
+	_apply_starting_finances()
+
+
+## Re-derives starting treasuries once every system has been set up.
+func reset_starting_finances() -> void:
+	for c in world.countries:
+		ledgers[c.index] = compute_ledger(c.index)
 	_apply_starting_finances()
 
 
@@ -108,10 +119,22 @@ func recompute_province(pid: int) -> void:
 	if c.capital == pid:
 		m *= 1.0 + float(inc["capital_bonus"])
 	var dev := float(p.development)
-	yield_tax[pid] = dev * float(inc["tax_per_development"]) * m * float(inc["tax_levels"][tax_level[c.index]])
-	yield_production[pid] = dev * float(inc["production_per_development"]) * m \
-		* world.terrains[p.terrain].get_float("production")
-	yield_trade[pid] = dev * float(inc["trade_per_coastal_development"]) * m if p.coastal else 0.0
+	var lt := 1.0 + _pmod(pid, &"local_tax")
+	var lp := 1.0 + _pmod(pid, &"local_production")
+	var ltr := 1.0 + _pmod(pid, &"local_trade")
+	yield_tax[pid] = maxf(0.0, dev * float(inc["tax_per_development"]) * m * float(inc["tax_levels"][tax_level[c.index]]) * lt)
+	yield_production[pid] = maxf(0.0, dev * float(inc["production_per_development"]) * m \
+		* world.terrains[p.terrain].get_float("production") * lp)
+	yield_trade[pid] = maxf(0.0, dev * float(inc["trade_per_coastal_development"]) * m * ltr) if p.coastal else \
+		maxf(0.0, dev * float(inc["trade_per_coastal_development"]) * m * (ltr - 1.0))
+
+
+func _pmod(pid: int, key: StringName) -> float:
+	return mods.province(pid, key) if mods else 0.0
+
+
+func _cmod(ci: int, key: StringName) -> float:
+	return mods.country(ci, key) if mods else 0.0
 
 
 func recompute_all() -> void:
@@ -136,10 +159,9 @@ func compute_ledger(ci: int) -> Dictionary:
 		dev += p.development
 		if p.coastal:
 			coastal_dev += p.development
-	if realm:
-		var m := realm.tax_modifier(ci)
-		for k: StringName in INCOME_LINES:
-			l[k] *= m
+	l[&"tax"] *= maxf(0.1, 1.0 + _cmod(ci, &"tax_income"))
+	l[&"production"] *= maxf(0.1, 1.0 + _cmod(ci, &"production_income"))
+	l[&"trade"] *= maxf(0.1, 1.0 + _cmod(ci, &"trade_income"))
 	l[&"court"] = float(ex["court_base"]) + float(ex["court_per_province"]) * c.provinces.size() if c.exists() else 0.0
 	if military:
 		l[&"army"] = military.upkeep(ci, false) * army_maintenance[ci]
@@ -147,7 +169,11 @@ func compute_ledger(ci: int) -> Dictionary:
 	else:
 		l[&"army"] = dev * float(ex["army_per_development"]) * army_maintenance[ci]
 		l[&"navy"] = coastal_dev * float(ex["navy_per_coastal_development"]) * navy_maintenance[ci]
-	l[&"interest"] = debt[ci] * float(cfg["loans"]["annual_interest"]) / 12.0
+	l[&"interest"] = debt[ci] * float(cfg["loans"]["annual_interest"]) / 12.0 * maxf(0.0, 1.0 + _cmod(ci, &"interest"))
+	for line: StringName in [&"advisors", &"forts"]:
+		l[line] = 0.0
+	for line: StringName in expense_providers:
+		l[line] = float(expense_providers[line].call(ci)) if c.exists() else 0.0
 	return l
 
 
@@ -180,9 +206,9 @@ func on_month(_date: GameDate) -> void:
 	# (development, tax level, owner via recompute_province); only the
 	# per-country sums are rebuilt here.
 	for c in world.countries:
-		if c.exists() and c.index != world.player:
-			_ai_budget(c.index)
 		ledgers[c.index] = compute_ledger(c.index)
+		if c.exists() and c.index != world.player and _ai_budget(c.index, ledgers[c.index]):
+			ledgers[c.index] = compute_ledger(c.index)
 	for c in world.countries:
 		if not c.exists():
 			continue
@@ -194,26 +220,29 @@ func on_month(_date: GameDate) -> void:
 
 ## AI: full maintenance in war; in peace cut maintenance when in deficit and,
 ## if that is not enough, disband units above the force limit.
-func _ai_budget(ci: int) -> void:
+## Returns true when it changed anything (the ledger must be recomputed).
+func _ai_budget(ci: int, l: Dictionary) -> bool:
 	if military == null:
-		return
+		return false
+	var before := Vector2(army_maintenance[ci], navy_maintenance[ci])
 	var at_war := military.diplomacy != null and military.diplomacy.is_at_war(ci)
-	var l := compute_ledger(ci)
 	var bal := income_of(l) - expenses_of(l)
 	var inc := income_of(l)
 	if at_war:
 		army_maintenance[ci] = 1.0
 		navy_maintenance[ci] = 1.0 if bal > 0.0 or treasury[ci] > inc * 3.0 else 0.5
-		return
+		return before != Vector2(army_maintenance[ci], navy_maintenance[ci])
 	if bal < 0.0:
 		army_maintenance[ci] = maxf(0.5, army_maintenance[ci] - 0.25)
 		navy_maintenance[ci] = maxf(0.25, navy_maintenance[ci] - 0.25)
 		l = compute_ledger(ci)
 		if income_of(l) - expenses_of(l) < 0.0 and treasury[ci] < inc * 6.0:
 			military.ai_downsize(ci)
+		return true
 	elif bal > inc * 0.2:
 		army_maintenance[ci] = minf(1.0, army_maintenance[ci] + 0.25)
 		navy_maintenance[ci] = minf(1.0, navy_maintenance[ci] + 0.25)
+	return before != Vector2(army_maintenance[ci], navy_maintenance[ci])
 
 
 func on_year(_date: GameDate) -> void:
@@ -268,13 +297,18 @@ func _raise_development(pid: int) -> void:
 	world.province_changed.emit(pid)
 
 
-## Very simple AI: keep a reserve of half a year's income, invest the rest in
-## the cheapest development available.
+## Very simple AI: pay off loans, keep a reserve of half a year's income,
+## invest the rest in the cheapest development available.
 func _ai_invest(ci: int) -> void:
 	var c := world.countries[ci]
 	var reserve := monthly_income(ci) * 6.0
+	var g := 0
+	while debt[ci] > 0.0 and treasury[ci] - minf(debt[ci], loan_size(ci)) > reserve and g < 20:
+		g += 1
+		repay_loan(ci)
 	var guard := 0
-	while guard < 5:
+	var budget := clampi(int(treasury[ci] / maxf(1.0, monthly_income(ci) * 12.0)) * 2, 5, 30)
+	while guard < budget:
 		guard += 1
 		var best := 0
 		var best_cost := INF
@@ -294,8 +328,11 @@ func _ai_invest(ci: int) -> void:
 func develop_cost(pid: int) -> float:
 	var p := world.provinces[pid]
 	var d: Dictionary = cfg["development"]
+	var m := 1.0 + _pmod(pid, &"local_development_cost")
+	if p.owner >= 0:
+		m += _cmod(p.owner, &"development_cost")
 	return (float(d["invest_base_cost"]) + float(d["invest_cost_per_level"]) * p.development) \
-		* world.terrains[p.terrain].get_float("development_cost")
+		* world.terrains[p.terrain].get_float("development_cost") * maxf(0.1, m)
 
 
 func can_develop(ci: int, pid: int) -> bool:

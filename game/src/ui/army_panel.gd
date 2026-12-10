@@ -7,7 +7,7 @@ var _title: Label
 var _owner: Label
 var _status: Label
 var _body: VBoxContainer
-var _buttons: HBoxContainer
+var _buttons: HFlowContainer
 var _ids: Array[int] = []
 
 
@@ -33,8 +33,9 @@ func _ready() -> void:
 	_body.add_theme_constant_override("separation", 4)
 	box.add_child(_body)
 	box.add_child(HSeparator.new())
-	_buttons = HBoxContainer.new()
-	_buttons.add_theme_constant_override("separation", 6)
+	_buttons = HFlowContainer.new()
+	_buttons.add_theme_constant_override("h_separation", 6)
+	_buttons.add_theme_constant_override("v_separation", 4)
 	box.add_child(_buttons)
 	box.add_child(UiTheme.dim_label("Right-click a province to move. Shift-click to select more.", 12))
 
@@ -104,6 +105,15 @@ func refresh() -> void:
 		for u in s.units:
 			upkeep += float(mil.unit_def(u.type)["upkeep"])
 	_line("Upkeep", "%.2f a month" % upkeep)
+	var ls := Game.leaders()
+	var lead := ls.of_army(a) if ls and list.size() == 1 else null
+	if list.size() == 1:
+		var who := "%s (%s)" % [lead.title(), lead.pips_text()] if lead else "No commander"
+		_line("Commander", who)
+		if not a.naval and world_is_land(a.location):
+			var att := mil.attrition_for(a)
+			_line("Supply", "%d / %d regiments%s" % [mil.regiments_at(a.location, a.owner),
+				roundi(mil.supply_limit(a.location, a.owner)), ("  ·  attrition %.0f%%" % (att * 100.0)) if att > 0.0 else ""])
 	if a.battle_id != 0:
 		_battle_info(a, mil)
 
@@ -125,6 +135,18 @@ func refresh() -> void:
 				if mil.can_order(s):
 					s.path = PackedInt32Array()
 			Events.armies_changed.emit(), "Cancel movement"))
+		if single and ls:
+			if lead == null:
+				var lb := UiTheme.button("Assign leader", func() -> void:
+					ls.ensure_leader(a)
+					refresh(), "Put a free %s in command, recruiting one for %d military power if none is free." % [
+						"admiral" if a.naval else "general", roundi(ls.recruit_cost(a.owner))])
+				lb.disabled = ls.unassigned(a.owner, a.naval).is_empty() and not ls.can_recruit(a.owner, a.naval)
+				_buttons.add_child(lb)
+			else:
+				_buttons.add_child(UiTheme.button("Relieve", func() -> void:
+					ls.unassign(a)
+					refresh(), "Remove the commander (they stay in service)"))
 		var dis := UiTheme.button("Disband", func() -> void:
 			for s in list:
 				mil.disband(s)
@@ -132,6 +154,10 @@ func refresh() -> void:
 		dis.add_theme_color_override("font_color", Color("#e57a5a"))
 		_buttons.add_child(dis)
 	show()
+
+
+func world_is_land(pid: int) -> bool:
+	return Game.world.is_land(pid)
 
 
 func _status_text(a: Army, mil: MilitarySystem) -> String:
@@ -151,8 +177,8 @@ func _status_text(a: Army, mil: MilitarySystem) -> String:
 			if not a.naval else "Sailing to %s, about %d days." % [w.provinces[a.destination()].name, ceili(days)]
 	if mil.besieger(a.location) == a:
 		var need := mil.siege_days_needed(a.location)
-		var verb := "Besieging" if mil.fort_level[a.location] > 0 else "Occupying"
-		return "%s %s: %d%% done (fort level %d)." % [verb, here, roundi(a.siege_progress / need * 100.0), mil.fort_level[a.location]]
+		var verb := "Besieging" if mil.fort_level(a.location) > 0 else "Occupying"
+		return "%s %s: %d%% done (fort level %d)." % [verb, here, roundi(a.siege_progress / need * 100.0), mil.fort_level(a.location)]
 	if not a.naval and w.is_sea(a.location):
 		return "Embarked on ships in %s." % here
 	return "Stationed in %s." % here

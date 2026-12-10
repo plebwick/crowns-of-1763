@@ -353,9 +353,19 @@ func improve_relations(a: int, b: int) -> bool:
 	if not can_improve_relations(a, b):
 		return false
 	realm.spend(a, RealmSystem.DIP, IMPROVE_RELATIONS_COST)
-	var k := b * world.countries.size() + a
-	opinion_mod[k] = minf(100.0, opinion_mod.get(k, 0.0) + IMPROVE_RELATIONS_AMOUNT)
+	var mult := 1.0 + (realm.mods.country(a, &"improve_relations") if realm.mods else 0.0)
+	add_opinion(b, a, IMPROVE_RELATIONS_AMOUNT * maxf(0.1, mult))
 	return true
+
+
+## Changes what 'a' thinks of 'b' (decays over time).
+func add_opinion(a: int, b: int, delta: float) -> void:
+	var k := a * world.countries.size() + b
+	opinion_mod[k] = clampf(opinion_mod.get(k, 0.0) + delta, -200.0, 100.0)
+
+
+func overlord_of(a: int) -> int:
+	return overlord[a]
 
 
 ## "" if b would accept an alliance with a, otherwise the reason.

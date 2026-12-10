@@ -1,0 +1,1417 @@
+{
+ "_comment": "Events of the 1763 era and generic events. See EventSystem and ScriptEngine for the format. All texts are this game's own.",
+ "events": [
+  {
+   "id": "gbr_war_debts",
+   "title": "The Cost of Victory",
+   "text": "The war with France is won, but {country} has never owed so much. The Treasury proposes that the colonies, defended at great expense, should bear a share of the burden.",
+   "trigger": {
+    "tag": "GBR",
+    "year": {
+     "<=": 1765
+    }
+   },
+   "mtth_months": 2,
+   "options": [
+    {
+     "name": "Tax the colonies",
+     "effects": {
+      "add_treasury": {
+       "months_income": 2
+      },
+      "set_flag": "colonial_taxation",
+      "add_country_modifier": {
+       "id": "colonial_taxes",
+       "name": "Colonial taxes",
+       "months": 0,
+       "modifiers": {
+        "tax_income": 0.05
+       }
+      }
+     },
+     "ai_weight": 3
+    },
+    {
+     "name": "The debt is ours to carry",
+     "effects": {
+      "add_debt": {
+       "months_income": 3
+      },
+      "add_prestige": 5
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "gbr_stamp_protests",
+   "title": "Protests in the Colonies",
+   "text": "Merchants and assemblies across the Atlantic seaboard denounce the new duties. Effigies of tax collectors burn in the streets.",
+   "trigger": {
+    "tag": "GBR",
+    "has_flag": "colonial_taxation",
+    "year": {
+     ">=": 1765
+    }
+   },
+   "mtth_months": 12,
+   "options": [
+    {
+     "name": "Repeal the duty, keep the principle",
+     "effects": {
+      "remove_country_modifier": "colonial_taxes",
+      "add_prestige": -5,
+      "add_country_modifier": {
+       "id": "declaratory",
+       "name": "Declaratory act",
+       "months": 0,
+       "modifiers": {
+        "tax_income": 0.02
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Send more troops",
+     "effects": {
+      "add_country_modifier": {
+       "id": "colonial_unrest",
+       "name": "Colonial unrest",
+       "months": 60,
+       "modifiers": {
+        "tax_income": -0.05,
+        "land_upkeep": 0.1
+       }
+      },
+      "set_flag": "colonial_hardline"
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "gbr_harbour_tea",
+   "title": "Cargo in the Harbour",
+   "text": "Disguised townsmen have boarded company ships and thrown their cargo of tea into the harbour.",
+   "trigger": {
+    "tag": "GBR",
+    "has_flag": "colonial_taxation",
+    "year": {
+     ">=": 1770
+    }
+   },
+   "mtth_months": 24,
+   "options": [
+    {
+     "name": "Close the port and punish the town",
+     "effects": {
+      "add_country_modifier": {
+       "id": "coercive_acts",
+       "name": "Punitive acts",
+       "months": 120,
+       "modifiers": {
+        "tax_income": -0.05,
+        "war_exhaustion_monthly": 0.02
+       }
+      },
+      "set_flag": "american_crisis"
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Seek conciliation",
+     "effects": {
+      "add_prestige": -10,
+      "add_stability": -1,
+      "clear_flag": "colonial_taxation"
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "gbr_spinning",
+   "title": "Spinning Machines",
+   "text": "Inventors in the north have built machines that spin many threads at once. Mill owners are eager for capital.",
+   "trigger": {
+    "tag": "GBR",
+    "year": {
+     ">=": 1766
+    },
+    "adm_tech": {
+     ">=": 12
+    }
+   },
+   "mtth_months": 36,
+   "options": [
+    {
+     "name": "Encourage the new mills",
+     "effects": {
+      "add_treasury": {
+       "months_income": -1
+      },
+      "add_country_modifier": {
+       "id": "spinning_mills",
+       "name": "Mechanised spinning",
+       "months": 0,
+       "modifiers": {
+        "production_income": 0.1
+       }
+      }
+     },
+     "ai_weight": 3
+    },
+    {
+     "name": "Protect the hand-weavers",
+     "effects": {
+      "add_stability": 1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "gbr_steam",
+   "title": "The Improved Engine",
+   "text": "A Scottish instrument maker has improved the fire engine so that it wastes little coal. Mine owners everywhere want one.",
+   "trigger": {
+    "tag": "GBR",
+    "year": {
+     ">=": 1775
+    },
+    "has_modifier": "spinning_mills"
+   },
+   "mtth_months": 36,
+   "options": [
+    {
+     "name": "A new age of industry",
+     "effects": {
+      "add_country_modifier": {
+       "id": "steam_power",
+       "name": "Steam power",
+       "months": 0,
+       "modifiers": {
+        "production_income": 0.1,
+        "development_cost": -0.05
+       }
+      }
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "fra_war_debt",
+   "title": "Ruinous Debts",
+   "text": "The late war has left the crown of {country} deep in debt, and the parlements refuse new taxes.",
+   "trigger": {
+    "tag": "FRA",
+    "year": {
+     "<=": 1766
+    }
+   },
+   "mtth_months": 3,
+   "options": [
+    {
+     "name": "Force the edicts through",
+     "effects": {
+      "add_treasury": {
+       "months_income": 3
+      },
+      "add_stability": -1
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Borrow again",
+     "effects": {
+      "add_debt": {
+       "months_income": 4
+      },
+      "add_treasury": {
+       "months_income": 4
+      }
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "fra_encyclopedie",
+   "title": "The Encyclopaedia",
+   "text": "The last volumes of a great encyclopaedia, edited by philosophers in Paris, are circulating despite the censors.",
+   "trigger": {
+    "religion_group": "christian",
+    "year": {
+     ">=": 1763,
+     "<=": 1785
+    },
+    "adm_tech": {
+     ">=": 11
+    }
+   },
+   "mtth_months": 120,
+   "options": [
+    {
+     "name": "Let it circulate",
+     "effects": {
+      "add_country_modifier": {
+       "id": "enlightened_ideas",
+       "name": "Spread of enlightened ideas",
+       "months": 120,
+       "modifiers": {
+        "technology_cost": -0.05,
+        "stability_cost": 0.1
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Ban it",
+     "effects": {
+      "add_stability": 1,
+      "add_prestige": -2
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "fra_estates",
+   "title": "A Call for the Estates",
+   "text": "With the treasury empty and bread dear, voices in {capital} call for the old assembly of the estates to be summoned for the first time in generations.",
+   "trigger": {
+    "tag": "FRA",
+    "year": {
+     ">=": 1785
+    },
+    "any": [
+     {
+      "debt_months": {
+       ">=": 18
+      }
+     },
+     {
+      "stability": {
+       "<=": 0
+      }
+     }
+    ]
+   },
+   "mtth_months": 12,
+   "options": [
+    {
+     "name": "Summon the estates",
+     "effects": {
+      "set_flag": "estates_summoned",
+      "add_stability": -1,
+      "add_country_modifier": {
+       "id": "estates_crisis",
+       "name": "Constitutional crisis",
+       "months": 36,
+       "modifiers": {
+        "tax_income": -0.1
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Rule without them",
+     "effects": {
+      "add_stability": -2,
+      "set_flag": "royal_absolutism"
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "fra_revolution",
+   "title": "The Fall of the Fortress",
+   "text": "Crowds in {capital} storm the royal prison. The old order of {country} is in collapse.",
+   "trigger": {
+    "tag": "FRA",
+    "has_flag": "estates_summoned",
+    "stability": {
+     "<=": 0
+    }
+   },
+   "mtth_months": 6,
+   "options": [
+    {
+     "name": "Accept a constitution",
+     "effects": {
+      "add_stability": -1,
+      "set_global_flag": "french_revolution",
+      "add_country_modifier": {
+       "id": "revolutionary_france",
+       "name": "Revolutionary fervour",
+       "months": 0,
+       "modifiers": {
+        "land_morale": 0.15,
+        "manpower": 0.5,
+        "improve_relations": -0.5
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Call in the army",
+     "effects": {
+      "add_stability": -3,
+      "add_war_exhaustion": 3
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "jesuit_question",
+   "title": "The Society of Jesus",
+   "text": "Ministers whisper that the Jesuit order has too much wealth and influence at court and in the colonies.",
+   "trigger": {
+    "religion_group": "christian",
+    "year": {
+     ">=": 1763,
+     "<=": 1773
+    },
+    "tags": [
+     "FRA",
+     "SPA",
+     "POR",
+     "NAP",
+     "PAR",
+     "HAB",
+     "SAR",
+     "TUS"
+    ]
+   },
+   "mtth_months": 48,
+   "options": [
+    {
+     "name": "Expel the order and seize its property",
+     "effects": {
+      "add_treasury": {
+       "months_income": 3
+      },
+      "add_opinion": {
+       "tag": "PAP",
+       "value": -50
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Protect them",
+     "effects": {
+      "add_stability": 1,
+      "add_opinion": {
+       "tag": "PAP",
+       "value": 25
+      }
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "rus_volga",
+   "title": "Revolt on the Volga",
+   "text": "A Cossack claiming to be the late emperor has raised the peasants and the Yaik Cossacks in revolt.",
+   "trigger": {
+    "tag": "RUS",
+    "year": {
+     ">=": 1772,
+     "<=": 1776
+    }
+   },
+   "mtth_months": 12,
+   "options": [
+    {
+     "name": "Crush the rising",
+     "effects": {
+      "add_manpower": -0.2,
+      "add_mil": -50,
+      "add_war_exhaustion": 2
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Promise reforms",
+     "effects": {
+      "add_stability": -1,
+      "add_treasury": {
+       "months_income": -2
+      }
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "rus_black_sea",
+   "title": "The Southern Steppe",
+   "text": "Settlers, Cossack hosts and foreign colonists are filling the empty lands of the south. A governor proposes new towns and a fleet on the Black Sea.",
+   "trigger": {
+    "tag": "RUS",
+    "year": {
+     ">=": 1774
+    }
+   },
+   "mtth_months": 36,
+   "options": [
+    {
+     "name": "Found the new towns",
+     "effects": {
+      "add_treasury": {
+       "months_income": -2
+      },
+      "add_country_modifier": {
+       "id": "new_russia",
+       "name": "Settling the steppe",
+       "months": 240,
+       "modifiers": {
+        "development_cost": -0.15
+       }
+      }
+     },
+     "ai_weight": 3
+    },
+    {
+     "name": "Not now",
+     "effects": {},
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "pru_rebuild",
+   "title": "Rétablissement",
+   "text": "Seven years of war have left the provinces of {country} burned and depopulated. The king proposes grain, horses and seed money from the war chest.",
+   "trigger": {
+    "tag": "PRU",
+    "year": {
+     "<=": 1766
+    }
+   },
+   "mtth_months": 3,
+   "options": [
+    {
+     "name": "Rebuild the land",
+     "effects": {
+      "add_treasury": {
+       "months_income": -3
+      },
+      "add_country_modifier": {
+       "id": "retablissement",
+       "name": "Rebuilding the provinces",
+       "months": 120,
+       "modifiers": {
+        "development_cost": -0.2,
+        "tax_income": 0.05
+       }
+      }
+     },
+     "ai_weight": 3
+    },
+    {
+     "name": "Keep the army first",
+     "effects": {
+      "add_mil": 75
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "hab_reforms",
+   "title": "Reforms of the Empress",
+   "text": "The court in {capital} considers reorganising the hereditary lands: a central directory, a cadastral survey and compulsory schooling.",
+   "trigger": {
+    "tag": "HAB",
+    "year": {
+     "<=": 1780
+    }
+   },
+   "mtth_months": 24,
+   "options": [
+    {
+     "name": "Proceed with the reforms",
+     "effects": {
+      "add_adm": -50,
+      "add_country_modifier": {
+       "id": "theresian",
+       "name": "Administrative reforms",
+       "months": 0,
+       "modifiers": {
+        "tax_income": 0.05,
+        "stability_cost": -0.1
+       }
+      }
+     },
+     "ai_weight": 3
+    },
+    {
+     "name": "Respect the estates",
+     "effects": {
+      "add_stability": 1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "spa_squillace",
+   "title": "Hats and Cloaks",
+   "text": "A decree forbidding long cloaks and wide hats, meant to make street crime harder, has set {capital} in uproar.",
+   "trigger": {
+    "tag": "SPA",
+    "year": {
+     ">=": 1765,
+     "<=": 1768
+    }
+   },
+   "mtth_months": 12,
+   "options": [
+    {
+     "name": "Dismiss the minister",
+     "effects": {
+      "add_prestige": -5,
+      "add_stability": 1
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Enforce the decree",
+     "effects": {
+      "add_stability": -1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "por_pombal",
+   "title": "The Marquis Rebuilds",
+   "text": "The chief minister presses on with the rebuilding of {capital} after the great earthquake and with sweeping reforms of trade.",
+   "trigger": {
+    "tag": "POR",
+    "year": {
+     "<=": 1777
+    }
+   },
+   "mtth_months": 12,
+   "options": [
+    {
+     "name": "Back the minister",
+     "effects": {
+      "add_country_modifier": {
+       "id": "pombaline",
+       "name": "Pombaline reforms",
+       "months": 180,
+       "modifiers": {
+        "trade_income": 0.1,
+        "development_cost": -0.1
+       }
+      }
+     },
+     "ai_weight": 3
+    },
+    {
+     "name": "Listen to the nobles",
+     "effects": {
+      "add_stability": 1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "tur_nizam",
+   "title": "Officers from Abroad",
+   "text": "A foreign officer offers to train new artillery and engineering corps in {capital}.",
+   "trigger": {
+    "religion_group": "muslim",
+    "year": {
+     ">=": 1770
+    },
+    "mil_tech": {
+     "<=": 12
+    }
+   },
+   "mtth_months": 60,
+   "options": [
+    {
+     "name": "Hire him",
+     "effects": {
+      "add_treasury": {
+       "months_income": -1
+      },
+      "add_country_modifier": {
+       "id": "foreign_instructors",
+       "name": "Foreign instructors",
+       "months": 120,
+       "modifiers": {
+        "land_combat": 0.05,
+        "technology_cost": -0.05
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "We need no infidel teachers",
+     "effects": {
+      "add_stability": 1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "tur_war_party",
+   "title": "War Party at the Porte",
+   "text": "The janissaries and preachers demand war on the Christian powers to the north.",
+   "trigger": {
+    "tag": "TUR",
+    "year": {
+     ">=": 1766
+    },
+    "at_war": false
+   },
+   "mtth_months": 60,
+   "options": [
+    {
+     "name": "Prepare for war",
+     "effects": {
+      "add_manpower": 0.2,
+      "add_country_modifier": {
+       "id": "war_party",
+       "name": "War fervour",
+       "months": 24,
+       "modifiers": {
+        "land_morale": 0.1
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Keep the peace",
+     "effects": {
+      "add_stability": -1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "qng_canton",
+   "title": "The Canton Trade",
+   "text": "European merchants press for wider access to the ports of the empire.",
+   "trigger": {
+    "tag": "QNG"
+   },
+   "mtth_months": 120,
+   "options": [
+    {
+     "name": "Keep them confined to Canton",
+     "effects": {
+      "add_stability": 1,
+      "add_prestige": 5
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Open another port",
+     "effects": {
+      "add_country_modifier": {
+       "id": "open_ports",
+       "name": "Wider foreign trade",
+       "months": 120,
+       "modifiers": {
+        "trade_income": 0.15
+       }
+      },
+      "add_stability": -1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "jap_dutch_learning",
+   "title": "Dutch Learning",
+   "text": "Scholars at Nagasaki have translated a foreign anatomy book and find it more accurate than the classics.",
+   "trigger": {
+    "tag": "JAP",
+    "year": {
+     ">=": 1770
+    }
+   },
+   "mtth_months": 48,
+   "options": [
+    {
+     "name": "Encourage study of foreign books",
+     "effects": {
+      "add_country_modifier": {
+       "id": "rangaku",
+       "name": "Western learning",
+       "months": 0,
+       "modifiers": {
+        "technology_cost": -0.05
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Uphold the classics",
+     "effects": {
+      "add_stability": 1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "smallpox_inoculation",
+   "title": "Inoculation",
+   "text": "Physicians propose inoculating the royal family and the army against the smallpox.",
+   "trigger": {
+    "religion_group": "christian",
+    "year": {
+     ">=": 1765
+    },
+    "adm_tech": {
+     ">=": 12
+    }
+   },
+   "mtth_months": 120,
+   "options": [
+    {
+     "name": "Set an example",
+     "effects": {
+      "add_prestige": 5,
+      "add_country_modifier": {
+       "id": "inoculation",
+       "name": "Smallpox inoculation",
+       "months": 0,
+       "modifiers": {
+        "manpower_recovery": 0.1
+       }
+      }
+     },
+     "ai_weight": 3
+    },
+    {
+     "name": "It is too dangerous",
+     "effects": {},
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "great_comet",
+   "title": "A Great Comet",
+   "text": "A bright comet hangs in the sky for weeks. Astrologers mutter about the fate of kings.",
+   "trigger": {
+    "year": {
+     ">=": 1769
+    }
+   },
+   "mtth_months": 600,
+   "options": [
+    {
+     "name": "A sign of favour",
+     "effects": {
+      "add_prestige": 2
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Order prayers",
+     "effects": {
+      "add_stability": 0,
+      "add_prestige": -1
+     },
+     "ai_weight": 1
+    }
+   ]
+  },
+  {
+   "id": "balloon",
+   "title": "Flight of the Balloon",
+   "text": "Before a great crowd, a silk balloon filled with hot air has carried men into the sky.",
+   "trigger": {
+    "major": true,
+    "year": {
+     ">=": 1783
+    },
+    "religion_group": "christian"
+   },
+   "mtth_months": 120,
+   "options": [
+    {
+     "name": "A triumph of our age!",
+     "effects": {
+      "add_prestige": 5
+     },
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "bad_harvest",
+   "title": "A Bad Harvest",
+   "text": "Rain ruined the harvest in {province}. Grain prices soar.",
+   "trigger": {
+    "provinces": {
+     ">=": 2
+    }
+   },
+   "mtth_months": 240,
+   "options": [
+    {
+     "name": "Buy grain abroad",
+     "effects": {
+      "add_treasury": {
+       "months_income": -1
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Let the market decide",
+     "effects": {
+      "add_province_modifier": {
+       "id": "famine",
+       "name": "Famine",
+       "months": 24,
+       "modifiers": {
+        "local_tax": -0.5,
+        "local_manpower": -0.5
+       }
+      },
+      "add_stability": -1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "province": {
+    "development": {
+     ">=": 3
+    }
+   }
+  },
+  {
+   "id": "good_harvest",
+   "title": "A Bountiful Harvest",
+   "text": "The granaries of {province} are full this year.",
+   "trigger": {},
+   "mtth_months": 240,
+   "options": [
+    {
+     "name": "Excellent",
+     "effects": {
+      "add_province_modifier": {
+       "id": "good_harvest",
+       "name": "Bountiful harvest",
+       "months": 12,
+       "modifiers": {
+        "local_tax": 0.25
+       }
+      }
+     },
+     "ai_weight": 1
+    }
+   ],
+   "province": {
+    "development": {
+     ">=": 3
+    }
+   }
+  },
+  {
+   "id": "plague",
+   "title": "Outbreak of Plague",
+   "text": "A deadly fever is spreading through {province}.",
+   "trigger": {
+    "year": {
+     ">=": 1763
+    }
+   },
+   "mtth_months": 400,
+   "options": [
+    {
+     "name": "Quarantine the province",
+     "effects": {
+      "add_treasury": {
+       "months_income": -1
+      },
+      "add_province_modifier": {
+       "id": "quarantine",
+       "name": "Quarantine",
+       "months": 12,
+       "modifiers": {
+        "local_tax": -0.5
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Pray",
+     "effects": {
+      "add_manpower": -0.1,
+      "add_development": -1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "province": {
+    "development": {
+     ">=": 5
+    }
+   }
+  },
+  {
+   "id": "court_scandal",
+   "title": "Scandal at Court",
+   "text": "A royal favourite has been caught selling offices. The court talks of nothing else.",
+   "trigger": {
+    "stability": {
+     "<=": 1
+    }
+   },
+   "mtth_months": 180,
+   "options": [
+    {
+     "name": "Banish the favourite",
+     "effects": {
+      "add_prestige": -3
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Ignore the gossip",
+     "effects": {
+      "add_stability": -1
+     },
+     "ai_weight": 1
+    }
+   ]
+  },
+  {
+   "id": "peasant_unrest",
+   "title": "Peasant Unrest",
+   "text": "Peasants in {province} refuse to pay their dues and have attacked a manor house.",
+   "trigger": {
+    "stability": {
+     "<=": 0
+    }
+   },
+   "mtth_months": 60,
+   "options": [
+    {
+     "name": "Send soldiers",
+     "effects": {
+      "add_province_modifier": {
+       "id": "repression",
+       "name": "Harsh repression",
+       "months": 24,
+       "modifiers": {
+        "local_tax": -0.25
+       }
+      },
+      "add_mil": -20
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Lower the dues",
+     "effects": {
+      "add_province_modifier": {
+       "id": "lower_dues",
+       "name": "Lowered dues",
+       "months": 60,
+       "modifiers": {
+        "local_tax": -0.35
+       }
+      }
+     },
+     "ai_weight": 1
+    }
+   ],
+   "province": {
+    "development": {
+     ">=": 2
+    }
+   }
+  },
+  {
+   "id": "merchant_petition",
+   "title": "The Merchants' Petition",
+   "text": "The merchants of {province} ask for a charter of privileges in return for a generous gift to the crown.",
+   "trigger": {
+    "provinces": {
+     ">=": 3
+    }
+   },
+   "mtth_months": 180,
+   "options": [
+    {
+     "name": "Grant the charter",
+     "effects": {
+      "add_treasury": {
+       "months_income": 1
+      },
+      "add_province_modifier": {
+       "id": "merchant_charter",
+       "name": "Merchant charter",
+       "months": 0,
+       "modifiers": {
+        "local_trade": 0.25,
+        "local_tax": -0.1
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Refuse",
+     "effects": {
+      "add_prestige": 1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "province": {
+    "development": {
+     ">=": 8
+    }
+   }
+  },
+  {
+   "id": "talented_officer",
+   "title": "A Talented Officer",
+   "text": "A young officer has distinguished himself in the manoeuvres and proposes new drill.",
+   "trigger": {
+    "mil_tech": {
+     ">=": 10
+    }
+   },
+   "mtth_months": 180,
+   "options": [
+    {
+     "name": "Adopt his drill",
+     "effects": {
+      "add_mil": -25,
+      "add_country_modifier": {
+       "id": "new_drill",
+       "name": "New drill regulations",
+       "months": 120,
+       "modifiers": {
+        "land_morale": 0.05
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Promote him and forget the drill",
+     "effects": {
+      "add_mil": 25
+     },
+     "ai_weight": 1
+    }
+   ]
+  },
+  {
+   "id": "learned_society",
+   "title": "A Learned Society",
+   "text": "Gentlemen of {capital} wish to found a society for the advancement of natural knowledge.",
+   "trigger": {
+    "adm_tech": {
+     ">=": 11
+    },
+    "year": {
+     ">=": 1763
+    }
+   },
+   "mtth_months": 240,
+   "options": [
+    {
+     "name": "Grant a royal charter",
+     "effects": {
+      "add_treasury": {
+       "months_income": -0.5
+      },
+      "add_country_modifier": {
+       "id": "learned_society",
+       "name": "Learned society",
+       "months": 240,
+       "modifiers": {
+        "technology_cost": -0.03
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Not worth the expense",
+     "effects": {},
+     "ai_weight": 1
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "shipwrights",
+   "title": "Shipwrights Arrive",
+   "text": "Master shipwrights from abroad offer their services in {province}.",
+   "trigger": {
+    "provinces": {
+     ">=": 2
+    }
+   },
+   "mtth_months": 300,
+   "options": [
+    {
+     "name": "Welcome them",
+     "effects": {
+      "add_country_modifier": {
+       "id": "foreign_shipwrights",
+       "name": "Foreign shipwrights",
+       "months": 60,
+       "modifiers": {
+        "ship_cost": -0.1
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Our own yards suffice",
+     "effects": {
+      "add_prestige": 1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "province": {
+    "coastal": true
+   }
+  },
+  {
+   "id": "smuggling",
+   "title": "Smugglers",
+   "text": "Smuggling along the coast of {province} is costing the crown its customs revenue.",
+   "trigger": {
+    "provinces": {
+     ">=": 2
+    }
+   },
+   "mtth_months": 240,
+   "options": [
+    {
+     "name": "Hire revenue cutters",
+     "effects": {
+      "add_treasury": {
+       "months_income": -0.5
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Look the other way",
+     "effects": {
+      "add_province_modifier": {
+       "id": "smuggling",
+       "name": "Smuggling",
+       "months": 36,
+       "modifiers": {
+        "local_trade": -0.3
+       }
+      }
+     },
+     "ai_weight": 1
+    }
+   ],
+   "province": {
+    "coastal": true
+   }
+  },
+  {
+   "id": "earthquake",
+   "title": "Earthquake",
+   "text": "The earth shook in {province}. Many buildings have collapsed.",
+   "trigger": {},
+   "mtth_months": 1200,
+   "options": [
+    {
+     "name": "Rebuild",
+     "effects": {
+      "add_treasury": {
+       "months_income": -1
+      },
+      "add_development": -1
+     },
+     "ai_weight": 1
+    }
+   ],
+   "province": {
+    "development": {
+     ">=": 4
+    }
+   }
+  },
+  {
+   "id": "war_weariness",
+   "title": "Tired of War",
+   "text": "The people of {country} grow tired of the endless war.",
+   "trigger": {
+    "at_war": true,
+    "war_exhaustion": {
+     ">=": 5
+    }
+   },
+   "mtth_months": 24,
+   "options": [
+    {
+     "name": "Hold firm",
+     "effects": {
+      "add_stability": -1
+     },
+     "ai_weight": 1
+    },
+    {
+     "name": "Promise peace soon",
+     "effects": {
+      "add_prestige": -5,
+      "add_war_exhaustion": -1
+     },
+     "ai_weight": 1
+    }
+   ]
+  },
+  {
+   "id": "prosperous_years",
+   "title": "Prosperous Years",
+   "text": "Peace has brought trade and prosperity to {country}.",
+   "trigger": {
+    "at_war": false,
+    "stability": {
+     ">=": 1
+    }
+   },
+   "mtth_months": 240,
+   "options": [
+    {
+     "name": "Splendid",
+     "effects": {
+      "add_country_modifier": {
+       "id": "prosperity",
+       "name": "Prosperity",
+       "months": 60,
+       "modifiers": {
+        "tax_income": 0.05,
+        "production_income": 0.05
+       }
+      }
+     },
+     "ai_weight": 1
+    }
+   ]
+  },
+  {
+   "id": "noble_conspiracy",
+   "title": "A Noble Conspiracy",
+   "text": "Discontented nobles have been plotting against {ruler}.",
+   "trigger": {
+    "stability": {
+     "<=": -1
+    }
+   },
+   "mtth_months": 60,
+   "options": [
+    {
+     "name": "Execute the ringleaders",
+     "effects": {
+      "add_prestige": -5,
+      "add_stability": 1
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Buy their loyalty",
+     "effects": {
+      "add_treasury": {
+       "months_income": -2
+      },
+      "add_stability": 1
+     },
+     "ai_weight": 1
+    }
+   ]
+  },
+  {
+   "id": "bankers_offer",
+   "title": "Bankers Offer a Loan",
+   "text": "Foreign bankers offer to consolidate the debts of {country} at a better rate.",
+   "trigger": {
+    "debt_months": {
+     ">=": 6
+    }
+   },
+   "mtth_months": 60,
+   "options": [
+    {
+     "name": "Accept",
+     "effects": {
+      "add_country_modifier": {
+       "id": "consolidated_debt",
+       "name": "Consolidated debt",
+       "months": 120,
+       "modifiers": {
+        "interest": -0.3
+       }
+      }
+     },
+     "ai_weight": 2
+    },
+    {
+     "name": "Decline",
+     "effects": {},
+     "ai_weight": 1
+    }
+   ]
+  }
+ ]
+}

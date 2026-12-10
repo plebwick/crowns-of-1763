@@ -1,0 +1,341 @@
+{
+ "_comment": "Decisions. See EventSystem for the format.",
+ "decisions": [
+  {
+   "id": "reform_tax_rolls",
+   "name": "Reform the tax rolls",
+   "text": "Commission a new survey of land and wealth so that taxes fall where they should.",
+   "potential": {
+    "adm_tech": {
+     ">=": 10
+    }
+   },
+   "allow": {
+    "adm": {
+     ">=": 150
+    },
+    "stability": {
+     ">=": 0
+    }
+   },
+   "effects": {
+    "add_adm": -150,
+    "add_country_modifier": {
+     "id": "tax_rolls",
+     "name": "Reformed tax rolls",
+     "months": 0,
+     "modifiers": {
+      "tax_income": 0.05
+     }
+    }
+   },
+   "ai_chance": 0.3
+  },
+  {
+   "id": "royal_academy",
+   "name": "Found a royal academy of sciences",
+   "text": "Gather the learned men of the realm under royal patronage.",
+   "potential": {
+    "adm_tech": {
+     ">=": 11
+    },
+    "not": {
+     "has_modifier": "royal_academy"
+    }
+   },
+   "allow": {
+    "treasury": {
+     ">=": 300
+    }
+   },
+   "effects": {
+    "add_treasury": -300,
+    "add_prestige": 5,
+    "add_country_modifier": {
+     "id": "royal_academy",
+     "name": "Royal academy",
+     "months": 0,
+     "modifiers": {
+      "technology_cost": -0.05
+     }
+    }
+   },
+   "ai_chance": 0.3
+  },
+  {
+   "id": "national_bank",
+   "name": "Charter a national bank",
+   "text": "A bank that manages the crown's debts will lower the price of borrowing.",
+   "potential": {
+    "adm_tech": {
+     ">=": 13
+    }
+   },
+   "allow": {
+    "ideas_in": {
+     "group": "commerce",
+     ">=": 2
+    },
+    "treasury": {
+     ">=": 200
+    }
+   },
+   "effects": {
+    "add_treasury": -200,
+    "add_country_modifier": {
+     "id": "national_bank",
+     "name": "National bank",
+     "months": 0,
+     "modifiers": {
+      "interest": -0.4
+     }
+    }
+   },
+   "ai_chance": 0.5
+  },
+  {
+   "id": "military_review",
+   "name": "Hold a grand military review",
+   "text": "Parade the army before the court and foreign envoys.",
+   "potential": {
+    "regiments": {
+     ">=": 10
+    }
+   },
+   "allow": {
+    "mil": {
+     ">=": 100
+    },
+    "at_war": false,
+    "not": {
+     "has_modifier": "military_review"
+    }
+   },
+   "effects": {
+    "add_mil": -100,
+    "add_prestige": 5,
+    "add_country_modifier": {
+     "id": "military_review",
+     "name": "Grand review",
+     "months": 24,
+     "modifiers": {
+      "land_morale": 0.05
+     }
+    }
+   },
+   "once": false,
+   "ai_chance": 0.1
+  },
+  {
+   "id": "free_trade",
+   "name": "Declare free trade",
+   "text": "Abolish internal tolls and most import duties.",
+   "potential": {
+    "dip_tech": {
+     ">=": 14
+    }
+   },
+   "allow": {
+    "ideas_in": {
+     "group": "trade",
+     ">=": 3
+    },
+    "dip": {
+     ">=": 100
+    }
+   },
+   "effects": {
+    "add_dip": -100,
+    "add_country_modifier": {
+     "id": "free_trade",
+     "name": "Free trade",
+     "months": 0,
+     "modifiers": {
+      "trade_income": 0.1,
+      "tax_income": -0.03
+     }
+    }
+   },
+   "ai_chance": 0.5
+  },
+  {
+   "id": "canal_programme",
+   "name": "Begin a canal programme",
+   "text": "Link rivers and ports with navigable canals.",
+   "potential": {
+    "adm_tech": {
+     ">=": 12
+    },
+    "provinces": {
+     ">=": 8
+    }
+   },
+   "allow": {
+    "treasury": {
+     ">=": 500
+    },
+    "at_war": false
+   },
+   "effects": {
+    "add_treasury": -500,
+    "add_country_modifier": {
+     "id": "canals",
+     "name": "Canals",
+     "months": 0,
+     "modifiers": {
+      "production_income": 0.05,
+      "movement_speed": 0.05
+     }
+    }
+   },
+   "ai_chance": 0.2
+  },
+  {
+   "id": "standing_army_act",
+   "name": "Establish a standing army",
+   "text": "Replace the old levies with permanent regiments under royal pay.",
+   "potential": {
+    "mil_tech": {
+     ">=": 9
+    },
+    "not": {
+     "has_modifier": "standing_army"
+    }
+   },
+   "allow": {
+    "mil": {
+     ">=": 150
+    },
+    "stability": {
+     ">=": 1
+    }
+   },
+   "effects": {
+    "add_mil": -150,
+    "add_country_modifier": {
+     "id": "standing_army",
+     "name": "Standing army",
+     "months": 0,
+     "modifiers": {
+      "land_morale": 0.05,
+      "land_upkeep": 0.05,
+      "force_limit": 0.1
+     }
+    }
+   },
+   "ai_chance": 0.4
+  },
+  {
+   "id": "repeal_colonial_taxes",
+   "name": "Repeal the colonial taxes",
+   "text": "End the quarrel with the colonies by abolishing the new duties.",
+   "potential": {
+    "tag": "GBR",
+    "has_flag": "colonial_taxation"
+   },
+   "allow": {
+    "dip": {
+     ">=": 50
+    }
+   },
+   "effects": {
+    "add_dip": -50,
+    "clear_flag": "colonial_taxation",
+    "remove_country_modifier": "colonial_taxes",
+    "add_prestige": -5,
+    "add_stability": 1
+   },
+   "ai": false
+  },
+  {
+   "id": "convene_estates",
+   "name": "Convene the estates of the realm",
+   "text": "Ask the assembled estates for new taxes, at the price of sharing power.",
+   "potential": {
+    "religion_group": "christian",
+    "year": {
+     ">=": 1780
+    },
+    "debt_months": {
+     ">=": 12
+    }
+   },
+   "allow": {
+    "stability": {
+     ">=": 0
+    }
+   },
+   "effects": {
+    "add_debt": {
+     "months_income": -6
+    },
+    "add_stability": -1,
+    "set_flag": "estates_summoned"
+   },
+   "ai_chance": 0.2
+  },
+  {
+   "id": "metric_system",
+   "name": "Adopt a uniform system of measures",
+   "text": "Sweep away the hundreds of local weights and measures.",
+   "potential": {
+    "year": {
+     ">=": 1790
+    },
+    "adm_tech": {
+     ">=": 16
+    }
+   },
+   "allow": {
+    "adm": {
+     ">=": 200
+    }
+   },
+   "effects": {
+    "add_adm": -200,
+    "add_country_modifier": {
+     "id": "uniform_measures",
+     "name": "Uniform measures",
+     "months": 0,
+     "modifiers": {
+      "production_income": 0.05,
+      "trade_income": 0.05
+     }
+    }
+   },
+   "ai_chance": 0.5
+  },
+  {
+   "id": "patronise_arts",
+   "name": "Patronise the arts",
+   "text": "Commission painters, composers and architects to glorify the dynasty.",
+   "potential": {
+    "provinces": {
+     ">=": 3
+    }
+   },
+   "allow": {
+    "treasury": {
+     ">=": 150
+    },
+    "not": {
+     "has_modifier": "arts_patronage"
+    }
+   },
+   "effects": {
+    "add_treasury": -150,
+    "add_country_modifier": {
+     "id": "arts_patronage",
+     "name": "Patronage of the arts",
+     "months": 60,
+     "modifiers": {
+      "prestige_monthly": 0.1,
+      "stability_cost": -0.1
+     }
+    }
+   },
+   "once": false,
+   "ai_chance": 0.1
+  }
+ ]
+}

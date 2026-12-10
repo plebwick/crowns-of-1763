@@ -22,6 +22,15 @@ func run() -> void:
 	main._on_play(gbr.index)
 	_view(Vector2(2380, 1130), 0.8)
 	_days(30)
+	# the first event of the reign (the cost of the last war)
+	var ev: EventSystem = Game.events()
+	if ev.pending.is_empty():
+		ev.fire_by_id("gbr_war_debts", gbr.index)
+	await _wait(5)
+	await _shot("03a_event")
+	while not ev.pending.is_empty():
+		main.event_popup._choose(0)
+	await _wait(2)
 	var boston: int = w.province_at(Vector2(2420, 1050))
 	Events.province_selected.emit(boston)
 	await _wait(5)
@@ -53,7 +62,7 @@ func run() -> void:
 	Game.select_armies([])
 	# the nation screen
 	_view(Vector2(4180, 860), 1.0)
-	for tab in ["court", "government", "economy", "technology", "military", "diplomacy", "ideas", "ledger"]:
+	for tab in ["court", "government", "economy", "technology", "ideas", "military", "diplomacy", "decisions", "ledger"]:
 		main.country_window.open(gbr.index, tab)
 		await _wait(4)
 		await _shot("11_nation_" + tab)
@@ -91,8 +100,12 @@ func run() -> void:
 		main.peace_window.hide()
 	Events.province_selected.emit(gbr.capital)
 	main.outliner._dirty = true
+	main.province_panel._show_build = true
+	main.province_panel.show_province(gbr.capital)
 	await _wait(5)
-	await _shot("16_province_recruit")
+	await _shot("16_province_buildings")
+	while not ev.pending.is_empty():
+		main.event_popup._choose(0)
 	print("messages: ", Game.messages.size())
 	for m in Game.messages.slice(-12):
 		print("  ", m["date"], " ", m["text"])

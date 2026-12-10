@@ -18,6 +18,7 @@ var battle_id := 0         ## nonzero while fighting
 var siege_progress := 0.0  ## days of siege work done on 'location'
 var ai_goal := 0           ## province the AI is heading for (0 = none)
 var max_morale := 2.5      ## refreshed from technology each month
+var leader := 0            ## id of the commanding Leader (0 = none)
 
 
 func is_moving() -> bool:
@@ -81,7 +82,7 @@ func to_dict() -> Dictionary:
 		u.append(r.to_dict())
 	return {"id": id, "owner": owner, "name": name, "naval": naval, "location": location,
 		"units": u, "path": Array(path), "move_left": move_left, "move_total": move_total,
-		"retreating": retreating, "siege": siege_progress}
+		"retreating": retreating, "siege": siege_progress, "leader": leader}
 
 
 static func from_dict(d: Dictionary) -> Army:
@@ -98,4 +99,5 @@ static func from_dict(d: Dictionary) -> Army:
 	a.move_total = float(d["move_total"])
 	a.retreating = d.get("retreating", false)
 	a.siege_progress = float(d.get("siege", 0.0))
+	a.leader = int(d.get("leader", 0))
 	return a

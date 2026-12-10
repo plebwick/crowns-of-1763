@@ -21,6 +21,7 @@ var ribbon: MenuRibbon
 var feed: MessageFeed
 var peace_window: PeaceWindow
 var peace_popup: PeaceOfferPopup
+var event_popup: EventPopup
 var _loading: Label
 
 
@@ -78,6 +79,8 @@ func _build() -> void:
 	root.add_child(UiTheme.dock(peace_window, BoxContainer.ALIGNMENT_CENTER, BoxContainer.ALIGNMENT_CENTER))
 	peace_popup = PeaceOfferPopup.new()
 	root.add_child(UiTheme.dock(peace_popup, BoxContainer.ALIGNMENT_CENTER, BoxContainer.ALIGNMENT_BEGIN, 16, 90))
+	event_popup = EventPopup.new()
+	root.add_child(UiTheme.dock(event_popup, BoxContainer.ALIGNMENT_CENTER, BoxContainer.ALIGNMENT_CENTER))
 	map_view.units.military = Game.military()
 	Events.world_loaded.connect(func() -> void: map_view.units.military = Game.military())
 	mapmode_bar = MapmodeBar.new()

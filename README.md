@@ -4,11 +4,12 @@ An original desktop grand strategy game that starts on **16 February 1763**, the
 Seven Years' War ends, and runs into the Napoleonic era. History is a starting point rather than a
 script: nothing is railroaded.
 
-Version 0.3 has the world map (3,646 provinces, 349 sea zones, 116 nations in their 1763
-borders), province terrain, culture, religion and development, an economy, armies and navies,
-war, sieges and peace treaties, alliances and subjects, rulers, stability, prestige, power points
-and technology, an AI that wages its own wars, and a full nation screen (some tabs are placeholders
-for later systems). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Version 0.4 has the world map (3,646 provinces, 349 sea zones, 116 nations in their 1763
+borders), province terrain, culture, religion and development, an economy with buildings, armies
+and navies with generals and admirals, supply and attrition, war, sieges and peace treaties,
+alliances and subjects, rulers, advisors, stability, prestige, power points, technology, idea
+groups and national ideas, events and decisions of the era, an AI that wages its own wars, and a
+full nation screen (a few tabs are still placeholders for later systems). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Run it
 
@@ -29,6 +30,9 @@ The first import takes a few seconds while Godot scans the project.
 | Move the selection | right click a province or sea zone |
 | Nation screen | click the buttons under the top bar, or C (court), T (economy), M (military), L (diplomacy) |
 | Recruit | select one of your provinces; ships need a port |
+| Build | select one of your provinces and press Build in the Buildings section |
+| Ideas, advisors, decisions | Ideas, Court and Decisions buttons under the top bar |
+| Generals | select an army and press Assign leader (or recruit in the Military tab) |
 | War and peace | open a foreign nation (click its name in a province) and use the Diplomacy tab |
 | Pause / resume | Space |
 | Game speed | `+` / `-`, or the buttons in the top bar |
@@ -44,10 +48,11 @@ game/                 Godot project (open game/project.godot)
   data/               all game content, plain JSON + PNG, moddable
   src/core/           data model: World, Province, Country, GameDate, DataLoader
   src/autoload/       Events (signal bus), Game (flow, save/load), Clock (time)
-  src/systems/        simulation systems: realm, diplomacy, military, economy
+  src/systems/        simulation systems: modifiers, realm, ideas, diplomacy, military,
+                      economy, buildings, advisors, leaders, events
   src/military/       army, regiment, battle and war data classes
   src/map/            map renderer, shader, camera, map modes, labels
-  src/ui/             menus, top bar, panels, theme
+  src/ui/             menus, top bar, panels, theme (src/ui/nation/: nation screen tabs)
   tests/              headless tests and a screenshot tour
 tools/mapgen/         Python pipeline that builds the map from Natural Earth data
 docs/                 architecture, data formats, historical notes, roadmap
