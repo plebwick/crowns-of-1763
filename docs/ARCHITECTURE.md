@@ -69,8 +69,17 @@ a ledger, applies the balance to the treasury, and borrows (or goes bankrupt) wh
 goes negative. Every number comes from `data/common/economy.json`. UI reads it through
 `Game.economy()`.
 
-Performance today: 10 game years of ticks take ~0.4 s headless (most of it the yearly AI
-investment pass), i.e. a few ms per in-game month. Speed 5 runs 40 days per
+Systems in tick order (`Simulation.create_default`): **RealmSystem** (rulers, power, stability,
+prestige, war exhaustion, technology), **DiplomacySystem** (opinion, alliances, subjects, truces,
+wars, war score, peace, AI war and peace), **MilitarySystem** (armies and fleets, recruitment,
+A* movement, battles, sieges, manpower, AI orders), **EconomySystem** and **RealmStatsSystem**.
+They are linked to each other by plain references set in `create_default`, never through
+autoloads, so the headless tests can run them without the UI. Armies, battles and wars are
+small data classes in `src/military/`. Systems report news with `World.message`, which `Game`
+keeps as a log and relays to `Events.message`.
+
+Performance today: a game year with every nation's AI takes about 0.5-0.7 s headless
+(roughly 1.5-2 ms per day), well inside the 40 days per second of the fastest speed. Speed 5 runs 40 days per
 second, capped at 10 days per frame so a slow frame can't snowball.
 
 ## Map rendering (`src/map`)
@@ -85,13 +94,17 @@ second, capped at 10 days per frame so a slow frame can't snowball.
   out when zoomed far out.
 * Picking is a memory read: `World.province_at(pos)`.
 * Map modes are functions `Province → Color` in `MapModes`. Add a mode by adding a branch.
+* The owner LUT also stores each province's occupier, and the shader stripes occupied land in the
+  occupier's colour (from a small per-country colour LUT).
+* `UnitLayer` draws army and fleet counters, paths, battles and siege bars with `_draw()` at a
+  constant screen size, and answers which counter is under the mouse.
 
 ## Adding things later
 
 * **Economy:** done in v0.2 (see above). Trade nodes, goods and buildings will add new ledger
   lines and yield arrays to `EconomySystem` or sit in their own systems that it reads.
-* **War:** `controller` on Province already separates occupation from ownership. Armies will be a
-  `MilitarySystem` with units in arrays; pathfinding uses `Province.neighbors`.
-* **Naval:** sea zones need ids too. The id format reserves room (16-bit ids, 3,646 used).
+* **War:** done in v0.3. Generals, supply and attrition would extend `MilitarySystem`.
+* **Naval:** sea zones are ids after the land provinces (`World.sea_start`); the shader draws any
+  id from `sea_start` as water and uses the colour LUT alpha to tint sea zones if a mode wants to.
 * **Events and decisions:** a data-driven event system reading `data/events/*.json` with
   triggers and effects, evaluated monthly.

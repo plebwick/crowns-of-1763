@@ -1,0 +1,30 @@
+{
+ "_comment": "Court, government and technology rules. Power points: administrative (0), diplomatic (1), military (2).",
+ "power": {"base_monthly": 3, "cap": 999},
+ "stability": {"min": -3, "max": 3, "increase_cost_base": 100, "increase_cost_per_level": 25,
+               "tax_per_level": 0.05, "on_bankruptcy": -3, "on_lost_war": -1, "on_declare_war_without_claim": -1},
+ "prestige": {"min": -100, "max": 100, "monthly_decay": 0.02, "battle_won": 2.0, "battle_lost": -1.0,
+              "war_won": 15.0, "war_lost": -15.0, "tax_per_point": 0.001},
+ "war_exhaustion": {"max": 20, "per_battle_thousand_lost": 0.12, "monthly_decay_at_peace": 0.15,
+                    "reduce_cost": 75, "reduce_amount": 2, "tax_per_point": 0.015},
+ "technology": {"max_level": 32, "base_cost": 600, "cost_per_level": 15, "ahead_of_time_penalty": 0.1,
+   "start_levels": {"christian": 12, "muslim": 10, "dharmic": 9, "eastern": 9, "default": 6},
+   "effects": {
+     "adm": "+3% tax and production income per level",
+     "dip": "+4% naval combat and +3% trade income per level",
+     "mil": "+4% land combat and +0.08 morale per level"
+   },
+   "names": {
+     "adm": ["Tribal custom", "Chiefdom", "Early courts", "Scribes", "Royal council", "Chancery", "Tax rolls", "Royal treasury", "Provincial governors", "Standing bureaucracy",
+             "Cameral offices", "Cadastral survey", "Enlightened ministries", "Professional civil service", "Statistical bureaus", "Codified law", "Prefectures", "National budget", "Central bank", "Rational administration",
+             "Census office", "Ministry of the interior", "Modern taxation", "Merit examinations", "Industrial policy", "Railway boards", "Telegraph offices", "Mass bureaucracy", "Welfare offices", "Planned economy", "Technocracy", "Future administration"],
+     "dip": ["Coastal boats", "Oared ships", "Cogs", "Caravels", "Carracks", "Galleons", "Permanent embassies", "Fluyts", "Chartered companies", "Ships of the line",
+             "Frigate designs", "Copper sheathing", "Diplomatic corps", "Naval academies", "Signal flags", "Carronades", "Chronometers", "Two-deckers", "Three-deckers", "Treaty system",
+             "Congress diplomacy", "Steam auxiliaries", "Screw propellers", "Ironclads", "Telegraph diplomacy", "Rifled naval guns", "Turret ships", "Pre-dreadnoughts", "Wireless", "Dreadnoughts", "Global alliances", "Future diplomacy"],
+     "mil": ["Levies", "Spears", "Crossbows", "Plate armour", "Pike squares", "Arquebus", "Tercios", "Musket drill", "Bastion forts", "Flintlocks",
+             "Socket bayonets", "Linear tactics", "Light artillery", "Oblique order", "Divisional system", "Horse artillery", "Corps system", "Skirmishers", "Rifles", "Mass conscription",
+             "Percussion caps", "Breech loaders", "Rifled artillery", "Railways at war", "General staff", "Smokeless powder", "Machine guns", "Trench warfare", "Motor transport", "Armour", "Combined arms", "Future warfare"]
+   }
+ },
+ "ruler": {"monthly_death_chance_base": 0.0005, "monthly_death_chance_per_year_over_50": 0.00025}
+}

@@ -8,11 +8,15 @@ shader_type canvas_item;
 
 uniform sampler2D id_map : filter_nearest, repeat_enable;
 uniform sampler2D color_lut : filter_nearest;
-uniform sampler2D owner_lut : filter_nearest;
+uniform sampler2D owner_lut : filter_nearest;   // RG = owner+1, BA = occupier+1 (0 = none)
+uniform sampler2D country_lut : filter_nearest; // colour per country index
+uniform bool show_occupation = true;
 uniform sampler2D water_map : filter_linear, repeat_enable;
 uniform sampler2D relief_map : filter_linear, repeat_enable;
 uniform float relief_strength : hint_range(0.0, 2.0) = 1.1;
 uniform int lut_width = 256;
+uniform int sea_start = 65535;      // ids from here on are sea zones (drawn as water)
+uniform float sea_border_strength : hint_range(0.0, 1.0) = 0.0;
 
 uniform int hovered_id = -1;
 uniform int selected_id = -1;
@@ -39,6 +43,11 @@ int owner_of(int id) {
 	return int(o.r * 255.0 + 0.5) + int(o.g * 255.0 + 0.5) * 256;
 }
 
+int controller_of(int id) {
+	vec4 o = texelFetch(owner_lut, lut_pos(id), 0);
+	return int(o.b * 255.0 + 0.5) + int(o.a * 255.0 + 0.5) * 256;
+}
+
 // Cheap value noise for a subtle paper texture on land.
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -55,12 +64,37 @@ void fragment() {
 	int n2 = id_at(uv + vec2(0.0, d.y));
 	int n3 = id_at(uv - vec2(0.0, d.y));
 
-	if (id == 0) {
+	if (id == 0 || id >= sea_start) {
 		float w = texture(water_map, uv).r;
 		vec3 col = mix(water_shallow.rgb, water_deep.rgb, smoothstep(0.0, 0.55, w));
 		// faint wave texture
 		col *= 0.97 + 0.03 * sin((uv.x * 900.0 + uv.y * 400.0) + w * 40.0);
-		if (n0 != 0 || n1 != 0 || n2 != 0 || n3 != 0) {
+		bool coast = false;
+		bool sea_edge = false;
+		int ns[4] = int[](n0, n1, n2, n3);
+		for (int i = 0; i < 4; i++) {
+			if (ns[i] != 0 && ns[i] < sea_start) {
+				coast = true;
+			} else if (ns[i] != id) {
+				sea_edge = true;
+			}
+		}
+		if (id != 0) {
+			// the LUT alpha tints sea zones (e.g. naval map modes); 0 = untinted
+			vec4 tint = texelFetch(color_lut, lut_pos(id), 0);
+			col = mix(col, tint.rgb, tint.a);
+			if (id == hovered_id) {
+				col = mix(col, vec3(1.0), 0.12);
+			}
+			if (id == selected_id) {
+				col = mix(col, select_color.rgb, 0.15);
+			}
+			if (sea_edge) {
+				col = mix(col, vec3(0.75, 0.85, 0.95), sea_border_strength *
+					((id == selected_id || id == hovered_id) ? 3.0 : 1.0));
+			}
+		}
+		if (coast) {
 			col = mix(col, coast_color.rgb, 0.75);
 		}
 		COLOR = vec4(col, 1.0);
@@ -78,7 +112,7 @@ void fragment() {
 		for (int i = 0; i < 4; i++) {
 			int n = ns[i];
 			if (n != id) {
-				if (n == 0) {
+				if (n == 0 || n >= sea_start) {
 					country_edge = true;
 				} else {
 					province_edge = true;
@@ -89,6 +123,17 @@ void fragment() {
 			}
 		}
 
+		if (show_occupation) {
+			int occ = controller_of(id);
+			if (occ > 0) {
+				// diagonal stripes in the occupier's colour, constant on screen
+				vec2 px = uv / max(fwidth(uv), vec2(1e-6));
+				if (fract((px.x + px.y) / 14.0) < 0.45) {
+					vec3 oc = texelFetch(country_lut, ivec2((occ - 1) % lut_width, (occ - 1) / lut_width), 0).rgb;
+					col = mix(col, oc, 0.85);
+				}
+			}
+		}
 		if (highlight_owner >= 0) {
 			if (own == highlight_owner) {
 				col = mix(col, vec3(1.0), 0.18);

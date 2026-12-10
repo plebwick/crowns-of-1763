@@ -47,8 +47,9 @@ static func load_world(scenario_path: String = DEFAULT_SCENARIO) -> World:
 	_load_countries(world)
 	if not apply_scenario(world, scenario_path):
 		return null
-	print("World loaded: %d provinces, %d countries in %d ms" % [
-		world.province_count(), world.countries.size(), Time.get_ticks_msec() - t0])
+	print("World loaded: %d provinces, %d sea zones, %d countries in %d ms" % [
+		world.land_count(), world.province_count() - world.land_count(), world.countries.size(),
+		Time.get_ticks_msec() - t0])
 	return world
 
 
@@ -58,6 +59,9 @@ static func _load_map(world: World) -> bool:
 		return false
 	world.map_width = int(defs["width"])
 	world.map_height = int(defs["height"])
+	var proj: Dictionary = defs.get("projection", {})
+	world.lat_top = float(proj.get("lat_top", 76.0))
+	world.lat_bottom = float(proj.get("lat_bottom", -56.0))
 	for d: Dictionary in defs["provinces"]:
 		var p := Province.new()
 		p.id = int(d["id"])
@@ -74,6 +78,9 @@ static func _load_map(world: World) -> bool:
 		p.coastal = d["coastal"]
 		p.neighbors = PackedInt32Array(d["neighbors"])
 		p.terrain = maxi(0, world.def_index("terrain", d.get("terrain", "plains")))
+		p.is_sea = d.get("sea", false)
+		if p.is_sea and world.sea_start > p.id:
+			world.sea_start = p.id
 		assert(p.id == world.provinces.size(), "province ids must be contiguous from 1")
 		world.provinces.append(p)
 		world.key_to_id[p.key] = p.id

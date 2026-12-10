@@ -1,0 +1,45 @@
+{
+ "_comment": "Unit types. Land regiments are 1000 men at full strength; ships have a hull fraction. Costs and upkeep are in the game currency per unit (upkeep is monthly). Combat values are relative.",
+ "land": {
+  "infantry":  {"name": "Infantry",  "cost": 25, "upkeep": 0.5, "manpower": 1000, "build_days": 30, "fire": 1.0, "shock": 0.7, "defense": 1.0, "speed": 1.0},
+  "cavalry":   {"name": "Cavalry",   "cost": 60, "upkeep": 1.0, "manpower": 1000, "build_days": 45, "fire": 0.5, "shock": 1.8, "defense": 0.9, "speed": 1.25},
+  "artillery": {"name": "Artillery", "cost": 70, "upkeep": 1.2, "manpower": 1000, "build_days": 60, "fire": 2.2, "shock": 0.3, "defense": 0.7, "speed": 0.9, "siege": 1}
+ },
+ "naval": {
+  "heavy":     {"name": "Ship of the line", "cost": 120, "upkeep": 0.3, "sailors": 700, "build_days": 365, "cannons": 3.0, "hull": 3.0, "speed": 0.9},
+  "light":     {"name": "Frigate",          "cost": 50,  "upkeep": 0.12, "sailors": 250, "build_days": 180, "cannons": 1.0, "hull": 1.2, "speed": 1.2},
+  "galley":    {"name": "Galley",           "cost": 30,  "upkeep": 0.07,  "sailors": 200, "build_days": 120, "cannons": 0.8, "hull": 0.8, "speed": 1.0},
+  "transport": {"name": "Transport",        "cost": 25,  "upkeep": 0.05, "sailors": 100, "build_days": 90,  "cannons": 0.1, "hull": 0.6, "speed": 1.0, "capacity": 1}
+ },
+ "rules": {
+  "base_morale": 2.5,
+  "morale_per_mil_tech": 0.08,
+  "combat_per_mil_tech": 0.04,
+  "naval_per_dip_tech": 0.04,
+  "combat_width": 24,
+  "casualties_per_power": 16.0,
+  "morale_damage_per_power": 0.06,
+  "daily_morale_recovery": 0.04,
+  "land_px_per_day": 9.0,
+  "sea_px_per_day": 28.0,
+  "min_move_days": 3,
+  "siege_base_days": 30,
+  "siege_days_per_fort_level": 75,
+  "occupy_days_no_fort": 12,
+  "artillery_siege_bonus": 0.1,
+  "force_limit_base": 6,
+  "force_limit_per_development": 0.08,
+  "naval_force_limit_base": 4,
+  "naval_force_limit_per_coastal_development": 0.15,
+  "over_limit_upkeep_factor": 2.0,
+  "manpower_per_development": 250,
+  "manpower_base": 10000,
+  "sailors_per_coastal_development": 120,
+  "sailors_base": 2000,
+  "manpower_recovery_months": 120,
+  "reinforce_per_month": 0.12,
+  "repair_per_month": 0.1,
+  "attrition_hostile_monthly": 0.02,
+  "attrition_at_sea_without_transport_daily": 0.02
+ }
+}

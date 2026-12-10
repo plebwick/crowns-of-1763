@@ -6,7 +6,7 @@ enum State { LOADING, MAIN_MENU, COUNTRY_SELECT, PLAYING }
 
 const SAVE_DIR := "user://saves/"
 const QUICKSAVE := "user://saves/quicksave.json"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 
 var state: State = State.LOADING
 var world: World
@@ -14,6 +14,10 @@ var simulation: Simulation
 var scenario_path := DataLoader.DEFAULT_SCENARIO
 ## Country index of the player, -1 when observing.
 var player := -1
+## Army/fleet ids the player has selected on the map.
+var selected_armies: Array[int] = []
+## Recent messages: {date, country, text, category}
+var messages: Array[Dictionary] = []
 
 
 func load_world() -> bool:
@@ -25,6 +29,13 @@ func load_world() -> bool:
 	world.province_changed.connect(func(pid: int) -> void: Events.province_changed.emit(pid))
 	world.treasury_changed.connect(func(ci: int) -> void: Events.treasury_changed.emit(ci))
 	world.country_bankrupt.connect(func(ci: int) -> void: Events.country_bankrupt.emit(ci))
+	world.armies_changed.connect(func() -> void: Events.armies_changed.emit())
+	world.war_changed.connect(func() -> void: Events.war_changed.emit())
+	world.message.connect(func(ci: int, t: String, cat: StringName) -> void:
+		messages.append({"date": world.date.to_display(), "country": ci, "text": t, "category": cat})
+		if messages.size() > 300:
+			messages.pop_front()
+		Events.message.emit(ci, t, cat))
 	simulation = Simulation.create_default(world)
 	Clock.reset(world)
 	Events.world_loaded.emit()
@@ -42,6 +53,8 @@ func reset_to_scenario() -> void:
 	DataLoader.apply_scenario(world, scenario_path)
 	simulation = Simulation.create_default(world)
 	Clock.reset(world)
+	messages.clear()
+	select_armies([])
 	player = -1
 	world.player = -1
 	Events.world_loaded.emit()
@@ -64,7 +77,7 @@ func save_game(path := QUICKSAVE) -> Error:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	var owners := {}
 	var pstate := {}
-	for i in range(1, world.provinces.size()):
+	for i in world.land_ids():
 		var p := world.provinces[i]
 		if p.owner != Province.NO_OWNER:
 			owners[p.key] = world.countries[p.owner].tag
@@ -114,6 +127,8 @@ func load_game(path := QUICKSAVE) -> Error:
 	world.date = GameDate.parse(data["date"])
 	simulation = Simulation.create_default(world)
 	simulation.load_state(data.get("systems", {}))
+	messages.clear()
+	select_armies([])
 	Clock.reset(world, false)
 	Events.world_loaded.emit()
 	start_playing(world.tag_to_index.get(data["player"], -1))
@@ -122,3 +137,20 @@ func load_game(path := QUICKSAVE) -> Error:
 
 func economy() -> EconomySystem:
 	return simulation.get_system(&"economy") as EconomySystem if simulation else null
+
+
+func military() -> MilitarySystem:
+	return simulation.get_system(&"military") as MilitarySystem if simulation else null
+
+
+func diplomacy() -> DiplomacySystem:
+	return simulation.get_system(&"diplomacy") as DiplomacySystem if simulation else null
+
+
+func realm() -> RealmSystem:
+	return simulation.get_system(&"realm") as RealmSystem if simulation else null
+
+
+func select_armies(ids: Array) -> void:
+	selected_armies.assign(ids)
+	Events.armies_selected.emit(ids)

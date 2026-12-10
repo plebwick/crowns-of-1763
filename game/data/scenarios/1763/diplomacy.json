@@ -1,0 +1,15 @@
+{
+ "_comment": "Diplomatic situation on the start date. Alliances are mutual. Subjects follow their overlord into wars. Opinions are extra starting relations on top of the computed ones.",
+ "alliances": [["FRA", "SPA"], ["FRA", "HAB"], ["GBR", "POR"]],
+ "subjects": {
+  "HAN": {"overlord": "GBR", "type": "Personal union"},
+  "CRL": {"overlord": "PLC", "type": "Fief"},
+  "CRI": {"overlord": "TUR", "type": "Vassal"},
+  "MOL": {"overlord": "TUR", "type": "Tributary principality"},
+  "WAL": {"overlord": "TUR", "type": "Tributary principality"},
+  "RYU": {"overlord": "JAP", "type": "Tributary"}
+ },
+ "opinions": [["GBR", "FRA", -60], ["FRA", "GBR", -60], ["GBR", "SPA", -40], ["SPA", "GBR", -40],
+              ["PRU", "HAB", -50], ["HAB", "PRU", -60], ["RUS", "TUR", -40], ["TUR", "RUS", -40],
+              ["FRA", "SPA", 60], ["SPA", "FRA", 60], ["GBR", "POR", 50], ["POR", "GBR", 50]]
+}

@@ -22,7 +22,10 @@ func _on_hover(pid: int) -> void:
 		hide()
 		return
 	var c := world.get_country(p.owner)
-	_label.text = "%s\n%s" % [p.name, c.name if c else "Unclaimed"]
+	if p.is_sea:
+		_label.text = "%s\nSea zone" % p.name
+	else:
+		_label.text = "%s\n%s" % [p.name, c.name if c else "Unclaimed"]
 	reset_size()
 	show()
 

@@ -54,3 +54,13 @@ provinces there are larger than in Europe's France or Italy.
   in debt (Britain heaviest, then France, Saxony, Austria, Sweden), Prussia starts debt-free with
   savings, and the Dutch, Venetian and Genoese republics start rich. Other countries start with
   six months of income and no debt.
+
+## Armies, navies and diplomacy (v0.3), all estimates
+- **Starting forces** (`scenarios/1763/military.json`) are scaled-down impressions of 1763
+  establishments: one regiment stands for 1,000 men, so Prussia's 41 regiments are far smaller
+  than its real ~150,000 men. Britain has the largest fleet, France and Spain follow.
+- **Alliances**: the Franco-Spanish Family Compact, the Franco-Austrian alliance of 1756 and the
+  Anglo-Portuguese alliance. The Russo-Prussian alliance (1764) is left for the game to decide.
+- **Subjects**: Hanover in personal union with Britain, Courland a fief of Poland, Crimea a vassal
+  and Moldavia and Wallachia tributaries of the Ottomans, Ryukyu a tributary of Japan.
+- **Rulers** on the start date are historical; their skill ratings are game estimates.

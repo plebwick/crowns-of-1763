@@ -4,9 +4,11 @@ An original desktop grand strategy game that starts on **16 February 1763**, the
 Seven Years' War ends, and runs into the Napoleonic era. History is a starting point rather than a
 script: nothing is railroaded.
 
-Version 0.1 is the foundation: the world map with 3,646 provinces and 116 nations in their 1763
-borders, the UI shell, the country selection screen, and the running game clock. Economy, diplomacy
-and war come next, on top of the system framework described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Version 0.3 has the world map (3,646 provinces, 349 sea zones, 116 nations in their 1763
+borders), province terrain, culture, religion and development, an economy, armies and navies,
+war, sieges and peace treaties, alliances and subjects, rulers, stability, prestige, power points
+and technology, an AI that wages its own wars, and a full nation screen (some tabs are placeholders
+for later systems). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Run it
 
@@ -23,10 +25,14 @@ The first import takes a few seconds while Godot scans the project.
 | Pan the map | drag with any mouse button, or W A S D / arrow keys |
 | Zoom | mouse wheel (towards the cursor) |
 | Select a province | left click |
+| Select an army or fleet | left click its counter (shift-click to add more) |
+| Move the selection | right click a province or sea zone |
+| Nation screen | click the buttons under the top bar, or C (court), T (economy), M (military), L (diplomacy) |
+| Recruit | select one of your provinces; ships need a port |
+| War and peace | open a foreign nation (click its name in a province) and use the Diplomacy tab |
 | Pause / resume | Space |
 | Game speed | `+` / `-`, or the buttons in the top bar |
-| Map modes | F1 Political, F2 Terrain, F3 Development, F4 Culture, F5 Religion, F6 Provinces (or the buttons bottom right) |
-| Treasury / economy panel | T, or click the money in the top bar |
+| Map modes | F1 Political, F2 Diplomatic, F3 Terrain, F4 Development, F5 Culture, F6 Religion, F7 Provinces |
 | Jump to your capital | Home |
 | Quicksave | F9 (or from the Esc menu) |
 | Menu | Esc |
@@ -38,7 +44,8 @@ game/                 Godot project (open game/project.godot)
   data/               all game content, plain JSON + PNG, moddable
   src/core/           data model: World, Province, Country, GameDate, DataLoader
   src/autoload/       Events (signal bus), Game (flow, save/load), Clock (time)
-  src/systems/        simulation systems (economy, war... plug in here)
+  src/systems/        simulation systems: realm, diplomacy, military, economy
+  src/military/       army, regiment, battle and war data classes
   src/map/            map renderer, shader, camera, map modes, labels
   src/ui/             menus, top bar, panels, theme
   tests/              headless tests and a screenshot tour

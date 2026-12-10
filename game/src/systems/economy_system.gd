@@ -38,6 +38,9 @@ var yield_production := PackedFloat32Array()
 var yield_trade := PackedFloat32Array()
 
 var rng := RandomNumberGenerator.new()
+## Linked by Simulation.create_default (may be null in isolated tests).
+var realm: RealmSystem
+var military: MilitarySystem
 
 
 func get_id() -> StringName:
@@ -112,7 +115,7 @@ func recompute_province(pid: int) -> void:
 
 
 func recompute_all() -> void:
-	for pid in range(1, world.provinces.size()):
+	for pid in world.land_ids():
 		recompute_province(pid)
 	for c in world.countries:
 		ledgers[c.index] = compute_ledger(c.index)
@@ -133,9 +136,17 @@ func compute_ledger(ci: int) -> Dictionary:
 		dev += p.development
 		if p.coastal:
 			coastal_dev += p.development
+	if realm:
+		var m := realm.tax_modifier(ci)
+		for k: StringName in INCOME_LINES:
+			l[k] *= m
 	l[&"court"] = float(ex["court_base"]) + float(ex["court_per_province"]) * c.provinces.size() if c.exists() else 0.0
-	l[&"army"] = dev * float(ex["army_per_development"]) * army_maintenance[ci]
-	l[&"navy"] = coastal_dev * float(ex["navy_per_coastal_development"]) * navy_maintenance[ci]
+	if military:
+		l[&"army"] = military.upkeep(ci, false) * army_maintenance[ci]
+		l[&"navy"] = military.upkeep(ci, true) * navy_maintenance[ci]
+	else:
+		l[&"army"] = dev * float(ex["army_per_development"]) * army_maintenance[ci]
+		l[&"navy"] = coastal_dev * float(ex["navy_per_coastal_development"]) * navy_maintenance[ci]
 	l[&"interest"] = debt[ci] * float(cfg["loans"]["annual_interest"]) / 12.0
 	return l
 
@@ -169,6 +180,8 @@ func on_month(_date: GameDate) -> void:
 	# (development, tax level, owner via recompute_province); only the
 	# per-country sums are rebuilt here.
 	for c in world.countries:
+		if c.exists() and c.index != world.player:
+			_ai_budget(c.index)
 		ledgers[c.index] = compute_ledger(c.index)
 	for c in world.countries:
 		if not c.exists():
@@ -177,6 +190,30 @@ func on_month(_date: GameDate) -> void:
 		treasury[i] += monthly_balance(i)
 		if treasury[i] < 0.0:
 			_cover_deficit(i)
+
+
+## AI: full maintenance in war; in peace cut maintenance when in deficit and,
+## if that is not enough, disband units above the force limit.
+func _ai_budget(ci: int) -> void:
+	if military == null:
+		return
+	var at_war := military.diplomacy != null and military.diplomacy.is_at_war(ci)
+	var l := compute_ledger(ci)
+	var bal := income_of(l) - expenses_of(l)
+	var inc := income_of(l)
+	if at_war:
+		army_maintenance[ci] = 1.0
+		navy_maintenance[ci] = 1.0 if bal > 0.0 or treasury[ci] > inc * 3.0 else 0.5
+		return
+	if bal < 0.0:
+		army_maintenance[ci] = maxf(0.5, army_maintenance[ci] - 0.25)
+		navy_maintenance[ci] = maxf(0.25, navy_maintenance[ci] - 0.25)
+		l = compute_ledger(ci)
+		if income_of(l) - expenses_of(l) < 0.0 and treasury[ci] < inc * 6.0:
+			military.ai_downsize(ci)
+	elif bal > inc * 0.2:
+		army_maintenance[ci] = minf(1.0, army_maintenance[ci] + 0.25)
+		navy_maintenance[ci] = minf(1.0, navy_maintenance[ci] + 0.25)
 
 
 func on_year(_date: GameDate) -> void:
@@ -202,6 +239,8 @@ func _bankrupt(ci: int) -> void:
 	debt[ci] = 0.0
 	treasury[ci] = 0.0
 	bankruptcies[ci] += 1
+	if realm:
+		realm.add_stability(ci, int(realm.cfg["stability"]["on_bankruptcy"]))
 	for pid in world.countries[ci].provinces:
 		var p := world.provinces[pid]
 		p.development = maxi(1, int(round(p.development * 0.9)))
@@ -211,7 +250,7 @@ func _bankrupt(ci: int) -> void:
 func _grow_development() -> void:
 	var dev_cfg: Dictionary = cfg["development"]
 	var base := float(dev_cfg["yearly_growth_chance"])
-	for pid in range(1, world.provinces.size()):
+	for pid in world.land_ids():
 		var p := world.provinces[pid]
 		if p.owner == Province.NO_OWNER:
 			continue

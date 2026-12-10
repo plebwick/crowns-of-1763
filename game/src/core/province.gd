@@ -1,6 +1,6 @@
 class_name Province
 extends RefCounted
-## One land province. Static geography comes from data/map/provinces.json;
+## One land province or sea zone. Static geography comes from data/map/provinces.json;
 ## dynamic state (owner, controller) comes from the scenario or a save.
 ##
 ## Future systems (economy, population, war) should keep their own per-province
@@ -23,6 +23,7 @@ var bbox: Rect2i
 var coastal: bool
 var neighbors: PackedInt32Array
 var terrain: int = 0      ## index into World.terrains
+var is_sea := false       ## sea zone (navies sail here); ids from World.sea_start on
 
 # --- dynamic state ---
 var owner: int = NO_OWNER       ## country index or NO_OWNER

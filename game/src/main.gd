@@ -14,7 +14,13 @@ var province_panel: ProvincePanel
 var mapmode_bar: MapmodeBar
 var pause_menu: PauseMenu
 var tooltip: HoverTooltip
-var economy_panel: EconomyPanel
+var country_window: CountryWindow
+var army_panel: ArmyPanel
+var outliner: Outliner
+var ribbon: MenuRibbon
+var feed: MessageFeed
+var peace_window: PeaceWindow
+var peace_popup: PeaceOfferPopup
 var _loading: Label
 
 
@@ -58,9 +64,22 @@ func _build() -> void:
 	province_panel = ProvincePanel.new()
 	province_panel.world = Game.world
 	root.add_child(UiTheme.dock(province_panel, BoxContainer.ALIGNMENT_BEGIN, BoxContainer.ALIGNMENT_END))
-	economy_panel = EconomyPanel.new()
-	root.add_child(UiTheme.dock(economy_panel, BoxContainer.ALIGNMENT_END, BoxContainer.ALIGNMENT_BEGIN, 16, 64))
-	top_bar.treasury_pressed.connect(func() -> void: economy_panel.visible = not economy_panel.visible)
+	army_panel = ArmyPanel.new()
+	root.add_child(UiTheme.dock(army_panel, BoxContainer.ALIGNMENT_BEGIN, BoxContainer.ALIGNMENT_END))
+	ribbon = MenuRibbon.new()
+	root.add_child(UiTheme.dock(ribbon, BoxContainer.ALIGNMENT_BEGIN, BoxContainer.ALIGNMENT_BEGIN, 8, 58))
+	outliner = Outliner.new()
+	root.add_child(UiTheme.dock(outliner, BoxContainer.ALIGNMENT_END, BoxContainer.ALIGNMENT_BEGIN, 8, 58))
+	feed = MessageFeed.new()
+	root.add_child(UiTheme.dock(feed, BoxContainer.ALIGNMENT_CENTER, BoxContainer.ALIGNMENT_END, 16))
+	country_window = CountryWindow.new()
+	root.add_child(UiTheme.dock(country_window, BoxContainer.ALIGNMENT_CENTER, BoxContainer.ALIGNMENT_CENTER))
+	peace_window = PeaceWindow.new()
+	root.add_child(UiTheme.dock(peace_window, BoxContainer.ALIGNMENT_CENTER, BoxContainer.ALIGNMENT_CENTER))
+	peace_popup = PeaceOfferPopup.new()
+	root.add_child(UiTheme.dock(peace_popup, BoxContainer.ALIGNMENT_CENTER, BoxContainer.ALIGNMENT_BEGIN, 16, 90))
+	map_view.units.military = Game.military()
+	Events.world_loaded.connect(func() -> void: map_view.units.military = Game.military())
 	mapmode_bar = MapmodeBar.new()
 	root.add_child(UiTheme.dock(mapmode_bar, BoxContainer.ALIGNMENT_END, BoxContainer.ALIGNMENT_END))
 	tooltip = HoverTooltip.new()
@@ -87,6 +106,14 @@ func _build() -> void:
 	pause_menu.quit_pressed.connect(func() -> void: get_tree().quit())
 
 	Events.province_clicked.connect(_on_province_clicked)
+	Events.army_clicked.connect(_on_army_clicked)
+	Events.province_right_clicked.connect(_on_province_right_clicked)
+	Events.armies_selected.connect(func(ids: Array) -> void:
+		if not ids.is_empty():
+			province_panel.hide())
+	Events.province_selected.connect(func(pid: int) -> void:
+		if pid != 0 and not Game.selected_armies.is_empty():
+			Game.select_armies([]))
 	_show_main_menu()
 	_maybe_start_tour()
 
@@ -107,9 +134,21 @@ func _show_main_menu() -> void:
 	Game.set_state(Game.State.MAIN_MENU)
 	Events.province_selected.emit(0)
 	Events.country_highlighted.emit(-1)
-	for c: Control in [country_select, top_bar, province_panel, mapmode_bar, pause_menu, economy_panel]:
+	for c: Control in _game_panels() + [country_select, mapmode_bar, pause_menu]:
 		c.hide()
 	main_menu.show()
+
+
+func _game_panels() -> Array[Control]:
+	return [top_bar, province_panel, army_panel, ribbon, outliner, feed, country_window, peace_window, peace_popup]
+
+
+func _show_game_ui() -> void:
+	top_bar.show()
+	top_bar.refresh()
+	mapmode_bar.show()
+	ribbon.show()
+	outliner.show()
 
 
 func _on_new_game() -> void:
@@ -124,9 +163,7 @@ func _on_play(country_index: int) -> void:
 	country_select.hide()
 	Events.country_highlighted.emit(-1)
 	Game.start_playing(country_index)
-	top_bar.show()
-	top_bar.refresh()
-	mapmode_bar.show()
+	_show_game_ui()
 	var c := Game.player_country()
 	if c and c.capital:
 		camera.focus_on(Game.world.get_province(c.capital).center, 0.9)
@@ -143,11 +180,9 @@ func _on_load() -> void:
 		if pause_menu.visible:
 			pause_menu.set_status("Load failed: %s" % error_string(err))
 		return
-	for c: Control in [main_menu, country_select, pause_menu, province_panel]:
+	for c: Control in _game_panels() + [main_menu, country_select, pause_menu]:
 		c.hide()
-	top_bar.show()
-	top_bar.refresh()
-	mapmode_bar.show()
+	_show_game_ui()
 	var c := Game.player_country()
 	if c and c.capital:
 		camera.focus_on(Game.world.get_province(c.capital).center, 0.9)
@@ -155,7 +190,56 @@ func _on_load() -> void:
 
 func _on_province_clicked(pid: int) -> void:
 	if Game.state == Game.State.PLAYING:
+		if not Game.selected_armies.is_empty():
+			Game.select_armies([])
 		Events.province_selected.emit(pid)
+
+
+func _on_army_clicked(id: int, add: bool) -> void:
+	if Game.state != Game.State.PLAYING:
+		return
+	var mil := Game.military()
+	var a := mil.get_army(id)
+	if a == null:
+		return
+	var ids: Array[int] = []
+	if add:
+		for other in Game.selected_armies:
+			var o := mil.get_army(other)
+			if o and o.owner == a.owner and o.naval == a.naval and other != id:
+				ids.append(other)
+		if not Game.selected_armies.has(id):
+			ids.append(id)
+	else:
+		ids.append(id)
+	Events.province_selected.emit(0)
+	Game.select_armies(ids)
+
+
+func _on_province_right_clicked(pid: int) -> void:
+	if Game.state != Game.State.PLAYING or Game.selected_armies.is_empty():
+		return
+	var mil := Game.military()
+	var failed := 0
+	var ordered := 0
+	for id in Game.selected_armies:
+		var a := mil.get_army(id)
+		if a == null or a.owner != Game.player:
+			continue
+		if mil.order_move(a, pid):
+			ordered += 1
+		elif pid != a.location:
+			failed += 1
+	if failed and not ordered:
+		var why := "No route to %s." % Game.world.provinces[pid].name
+		var a0 := mil.get_army(Game.selected_armies[0])
+		if a0 and not a0.naval and Game.world.is_sea(pid):
+			why += " Armies need your transports in that sea zone."
+		elif a0 and a0.naval and Game.world.is_land(pid):
+			why = "Fleets sail in sea zones. Right-click the sea next to a port."
+		elif a0 and not a0.naval:
+			why += " You need military access (alliance, war or your own land)."
+		Game.world.message.emit(Game.player, why, &"order")
 
 
 # --- input -------------------------------------------------------------------
@@ -180,7 +264,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			KEY_MINUS, KEY_KP_SUBTRACT:
 				Clock.slower()
 			KEY_ESCAPE:
-				if province_panel.visible:
+				if peace_window.visible:
+					peace_window.hide()
+				elif country_window.visible:
+					country_window.hide()
+				elif not Game.selected_armies.is_empty():
+					Game.select_armies([])
+				elif province_panel.visible:
 					Events.province_selected.emit(0)
 				else:
 					pause_menu.visible = not pause_menu.visible
@@ -189,7 +279,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				_on_save()
 			KEY_T:
 				if not camera._text_input_focused():
-					economy_panel.visible = not economy_panel.visible
+					_toggle_window("economy")
+			KEY_L:
+				_toggle_window("diplomacy")
+			KEY_M:
+				_toggle_window("military")
+			KEY_C:
+				_toggle_window("court")
 			KEY_HOME:
 				var c := Game.player_country()
 				if c and c.capital:
@@ -199,3 +295,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			Events.mapmode_changed.emit(MapModes.ALL[k - KEY_F1])
 	if Game.state == Game.State.COUNTRY_SELECT and k == KEY_ESCAPE:
 		_show_main_menu()
+
+
+func _toggle_window(tab: String) -> void:
+	if camera._text_input_focused() or Game.player < 0:
+		return
+	if country_window.visible and country_window.country == Game.player and \
+			CountryWindow.TABS[country_window._tabs.current_tab] == tab:
+		country_window.hide()
+	else:
+		country_window.open(Game.player, tab)

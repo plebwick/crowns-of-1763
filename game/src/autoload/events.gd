@@ -26,3 +26,16 @@ signal province_owner_changed(province_id: int, old_owner: int, new_owner: int)
 signal province_changed(province_id: int)
 signal treasury_changed(country_index: int)
 signal country_bankrupt(country_index: int)
+
+# Military and diplomacy
+signal armies_changed
+signal armies_selected(ids: Array)         ## empty clears
+signal army_clicked(id: int, add: bool)
+signal province_right_clicked(province_id: int)
+signal war_changed
+signal message(country: int, text: String, category: StringName)
+
+# UI requests (any panel can ask for another to open)
+signal open_country_window(country_index: int, tab: String)
+signal open_peace_window(war_id: int)
+signal open_diplomacy(country_index: int)

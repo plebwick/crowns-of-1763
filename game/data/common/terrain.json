@@ -5,63 +5,82 @@
    "name": "Plains",
    "color": "#c9c47a",
    "production": 1.1,
-   "development_cost": 1.0
+   "development_cost": 1.0,
+   "movement_cost": 1.0,
+   "defender_bonus": 0
   },
   {
    "id": "forest",
    "name": "Forest",
    "color": "#4f7a46",
    "production": 0.95,
-   "development_cost": 1.15
+   "development_cost": 1.15,
+   "movement_cost": 1.25,
+   "defender_bonus": 1
   },
   {
    "id": "jungle",
    "name": "Jungle",
    "color": "#2f6b3a",
    "production": 0.8,
-   "development_cost": 1.4
+   "development_cost": 1.4,
+   "movement_cost": 1.5,
+   "defender_bonus": 1
   },
   {
    "id": "hills",
    "name": "Hills",
    "color": "#a8925e",
    "production": 0.95,
-   "development_cost": 1.15
+   "development_cost": 1.15,
+   "movement_cost": 1.3,
+   "defender_bonus": 1
   },
   {
    "id": "mountains",
    "name": "Mountains",
    "color": "#8a7d72",
    "production": 0.8,
-   "development_cost": 1.4
+   "development_cost": 1.4,
+   "movement_cost": 1.6,
+   "defender_bonus": 2
   },
   {
    "id": "steppe",
    "name": "Steppe",
    "color": "#d6c58c",
    "production": 0.9,
-   "development_cost": 1.1
+   "development_cost": 1.1,
+   "movement_cost": 0.9,
+   "defender_bonus": 0
   },
   {
    "id": "desert",
    "name": "Desert",
    "color": "#e3cf96",
    "production": 0.7,
-   "development_cost": 1.5
+   "development_cost": 1.5,
+   "movement_cost": 1.2,
+   "defender_bonus": 0
   },
   {
    "id": "tundra",
    "name": "Tundra",
    "color": "#b8bfae",
    "production": 0.7,
-   "development_cost": 1.5
+   "development_cost": 1.5,
+   "movement_cost": 1.3,
+   "defender_bonus": 0
   },
   {
    "id": "glacier",
    "name": "Glacier",
    "color": "#eef2f4",
    "production": 0.3,
-   "development_cost": 3.0
+   "development_cost": 3.0,
+   "movement_cost": 2.0,
+   "defender_bonus": 1
   }
- ]
+ ],
+ "_comment": " movement_cost multiplies army travel time; defender_bonus is subtracted from the attacker's battle roll."
 }

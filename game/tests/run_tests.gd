@@ -24,6 +24,7 @@ func _initialize() -> void:
 		test_ownership(world)
 		test_province_data(world)
 		test_economy(world)
+		test_military(world)
 		test_simulation(world)
 	print("%d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures else 0)
@@ -57,6 +58,14 @@ func test_world(w: World) -> void:
 			if not w.provinces[n].neighbors.has(i):
 				check(false, "adjacency symmetric for %d-%d" % [i, n])
 				return
+	check(w.province_count() - w.land_count() > 250, "sea zones loaded")
+	var ports := 0
+	for i in w.land_ids():
+		for n in w.provinces[i].neighbors:
+			if w.is_sea(n):
+				ports += 1
+				break
+	check(ports > 1000, "many provinces border a sea zone (%d)" % ports)
 	for tag in ["GBR", "FRA", "SPA", "POR", "PRU", "HAB", "RUS", "TUR"]:
 		var c := w.country_by_tag(tag)
 		check(c != null and c.exists(), "%s exists" % tag)
@@ -82,7 +91,7 @@ func test_picking(w: World) -> void:
 	for c in cases:
 		var got := _owner_tag_at(w, c[0], c[1])
 		check(got == c[2], "owner at %s,%s expected %s got %s" % [c[0], c[1], c[2], got])
-	check(w.province_at(Vector2(100, 1800)) == 0, "mid-Pacific is water")
+	check(w.is_sea(w.province_at(Vector2(100, 1800))), "mid-Pacific is a sea zone")
 	check(w.province_at(Vector2(-5, -5)) == 0, "outside map is water")
 
 
@@ -200,4 +209,105 @@ func test_economy(w: World) -> void:
 	eco2.load_state(saved)
 	check(absf(eco2.treasury[gbr] - eco.treasury[gbr]) < 0.01 and absf(eco2.debt[gbr] - eco.debt[gbr]) < 0.01,
 		"economy state round-trips")
+	DataLoader.apply_scenario(w, w.scenario_path)
+
+
+func _days(sim: Simulation, w: World, n: int) -> void:
+	for i in n:
+		var f := w.date.advance_day()
+		sim.tick(w.date, f)
+
+
+func test_military(w: World) -> void:
+	DataLoader.apply_scenario(w, w.scenario_path)
+	var sim := Simulation.create_default(w)
+	var mil := sim.get_system(&"military") as MilitarySystem
+	var dip := sim.get_system(&"diplomacy") as DiplomacySystem
+	var realm := sim.get_system(&"realm") as RealmSystem
+	var eco := sim.get_system(&"economy") as EconomySystem
+	var gbr := w.country_by_tag("GBR")
+	var fra := w.country_by_tag("FRA")
+	var prussia := w.country_by_tag("PRU")
+	w.player = gbr.index   # keep the AI from giving British troops orders
+	check(mil.armies_of(gbr.index).size() == 2 and mil.armies_of(gbr.index, true).size() == 2, "Britain starts with two armies and two fleets")
+	check(mil.armies.size() > 100, "every nation has forces (%d stacks)" % mil.armies.size())
+	for a in mil.armies:
+		if a.naval != w.is_sea(a.location):
+			check(false, "%s %s placed on %s" % [w.countries[a.owner].tag, a.name, w.provinces[a.location].name])
+			break
+	check(eco.ledgers[gbr.index][&"army"] > 5.0 and eco.ledgers[gbr.index][&"navy"] > 5.0, "upkeep comes from real units")
+	check(dip.is_allied(fra.index, w.country_by_tag("SPA").index), "Family Compact alliance")
+	check(dip.overlord[w.country_by_tag("HAN").index] == gbr.index, "Hanover in union with Britain")
+	check(realm.rulers[prussia.index]["name"] == "Frederick II", "Frederick rules Prussia")
+	# no access through neutral land
+	var paris := fra.capital
+	var army := mil.armies_of(gbr.index)[0]
+	check(mil.find_path(army, paris).is_empty(), "no route into a neutral nation")
+	# war
+	var war := dip.declare_war(gbr.index, fra.index)
+	check(war != null and dip.at_war(gbr.index, fra.index), "war declared")
+	check(war.defenders.has(w.country_by_tag("SPA").index), "Spain joins France")
+	check(war.attackers.has(w.country_by_tag("HAN").index), "Hanover follows Britain")
+	check(dip.war_block_reason(gbr.index, fra.index) != "", "cannot declare twice")
+	var calais := w.province_at(w.pixel_of(1.85, 50.95))
+	check(w.provinces[calais].owner == fra.index, "Calais is French")
+	var fleet := mil.armies_of(gbr.index, true)[0]
+	check(mil.transport_capacity(gbr.index, fleet.location) >= army.units.size(), "Channel Fleet can carry the army")
+	check(mil.order_move(army, calais), "army can cross the Channel on transports")
+	var crossed_sea := false
+	for pid in army.path:
+		if w.is_sea(pid):
+			crossed_sea = true
+	check(crossed_sea, "route goes over a sea zone")
+	# siege: clear French troops away, walk in, wait
+	for a in mil.armies_at(calais):
+		mil.remove_army(a)
+	var guard := 0
+	while army.location != calais and guard < 60:
+		_days(sim, w, 1)
+		guard += 1
+	check(army.location == calais, "army arrives in Calais (%d days)" % guard)
+	_days(sim, w, int(mil.siege_days_needed(calais)) + 20)
+	check(w.provinces[calais].controller == gbr.index, "Calais occupied (fort %d)" % mil.fort_level[calais])
+	check(dip.demandable(war, 0).has(calais) and dip.province_cost(war, calais) >= 1.0, "occupied Calais can be demanded")
+	# battle: drop a French army on top
+	var units: Array[Regiment] = []
+	for i in 10:
+		units.append(Regiment.make(&"infantry"))
+	var french := mil.create_army(fra.index, calais, units)
+	var before := army.strength() + french.strength()
+	_days(sim, w, 1)
+	check(mil.battles.size() > 0 or army.battle_id != 0 or not mil.get_army(french.id), "battle starts")
+	guard = 0
+	while (army.battle_id != 0 or (mil.get_army(french.id) and french.battle_id != 0)) and guard < 60:
+		_days(sim, w, 1)
+		guard += 1
+	check(guard < 60, "battle ends (%d days)" % guard)
+	var after := army.strength() + (french.strength() if mil.get_army(french.id) else 0.0)
+	check(after < before, "battles cost men")
+	check(not mil.get_army(french.id) or french.location != calais or french.retreating, "loser leaves the field")
+	# peace
+	dip.make_peace(war, 0, [calais])
+	check(w.provinces[calais].owner == gbr.index, "peace transfers Calais")
+	check(not dip.at_war(gbr.index, fra.index) and dip.has_truce(gbr.index, fra.index), "truce after peace")
+	# recruitment
+	eco.treasury[gbr.index] = 5000.0
+	var n0 := mil.regiment_count(gbr.index, false)
+	check(mil.recruit(gbr.index, gbr.capital, &"infantry"), "can recruit in the capital")
+	check(not mil.recruit(fra.index, gbr.capital, &"infantry"), "cannot recruit in foreign land")
+	_days(sim, w, 31)
+	check(mil.regiment_count(gbr.index, false) == n0 + 1, "recruit appears after training")
+	# technology
+	realm.power[gbr.index * 3 + RealmSystem.MIL] = 999.0
+	var lvl := realm.tech_level(gbr.index, RealmSystem.MIL)
+	check(realm.buy_tech(gbr.index, RealmSystem.MIL) and realm.tech_level(gbr.index, RealmSystem.MIL) == lvl + 1, "buy military technology")
+	# save round trip
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(sim.save_state()))
+	var sim2 := Simulation.create_default(w)
+	sim2.load_state(saved)
+	var mil2 := sim2.get_system(&"military") as MilitarySystem
+	check(mil2.armies.size() == mil.armies.size(), "armies round-trip (%d vs %d)" % [mil2.armies.size(), mil.armies.size()])
+	check((sim2.get_system(&"realm") as RealmSystem).tech_level(gbr.index, RealmSystem.MIL) == lvl + 1, "realm round-trips")
+	check((sim2.get_system(&"diplomacy") as DiplomacySystem).has_truce(gbr.index, fra.index), "diplomacy round-trips")
+	w.player = -1
 	DataLoader.apply_scenario(w, w.scenario_path)

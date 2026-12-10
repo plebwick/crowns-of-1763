@@ -11,6 +11,11 @@ All content is in `game/data`. JSON is UTF-8.
 | `common/terrain.json` | by hand | terrain types: colour, `production` multiplier, `development_cost` multiplier |
 | `common/cultures.json` | generated, then editable | culture groups and cultures (colour, default religion) |
 | `common/religions.json` | generated, then editable | religions and religion groups |
+| `common/units.json` | by hand | unit types and every military rule (combat, movement, sieges, manpower) |
+| `common/realm.json` | by hand | power points, stability, prestige, war exhaustion, technology names and costs |
+| `scenarios/1763/military.json` | by hand | starting armies and fleets |
+| `scenarios/1763/diplomacy.json` | by hand | starting alliances, subjects and opinions |
+| `scenarios/1763/rulers.json` | by hand | rulers on the start date |
 | `common/economy.json` | by hand | every economy number: tax/production/trade rates, expenses, loans, development costs |
 | `scenarios/1763/setup.json` → `provinces` | generated, then editable | per province: culture, religion, population (thousands), development |
 | `scenarios/1763/economy.json` | by hand | starting treasury and debt per country, in months of income |
@@ -60,6 +65,19 @@ python3 tools/mapgen/build_province_data.py --ne-dir ~/ne --out game
 * **Population** spreads rough 1760s country estimates over provinces weighted by terrain, with
   big cities added on top. **Development** = `0.08 × population(thousands)^0.85`, clamped 1 to 45.
   All of these numbers are estimates; see docs/HISTORICAL_NOTES.md.
+
+### Sea zones
+
+```
+# also download into the same folder:
+#   https://naciscdn.org/naturalearth/10m/physical/ne_10m_geography_marine_polys.zip
+python3 tools/mapgen/build_sea_zones.py --ne-dir ~/ne --out game
+```
+
+Run it after `build_map.py`. Water bodies bigger than `--min-sea-px` are split into about
+`--zones` zones by weighted k-means (smaller near coasts), named after Natural Earth's marine
+areas or the nearest coast. Sea zones take ids after the last land province and are marked
+`"sea": true` in provinces.json; adjacency then links ports to their sea zones.
 
 ## Changing who owns what
 

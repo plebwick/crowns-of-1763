@@ -16,10 +16,14 @@ var _debt: Label
 var _take: Button
 var _repay: Button
 var _updating := false
+## Inside the country window: no frame, no close button, always shown.
+var embedded := false
 
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(380, 0)
+	if embedded:
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	add_child(box)
@@ -33,6 +37,8 @@ func _ready() -> void:
 	close.focus_mode = Control.FOCUS_NONE
 	close.pressed.connect(hide)
 	head.add_child(close)
+	close.visible = not embedded
+	title.visible = not embedded
 	box.add_child(head)
 	_treasury = Label.new()
 	_treasury.add_theme_font_size_override("font_size", 20)
@@ -69,13 +75,13 @@ func _ready() -> void:
 	tax_row.add_child(_tax)
 	box.add_child(tax_row)
 	var army := _slider_row(box, "Army maintenance", 0.25, 1.0,
-		"Lower maintenance saves money. Once armies exist, it will lower their strength.")
+		"Lower maintenance saves money but lowers army morale and slows reinforcement.")
 	_army = army[0]
 	_army_label = army[1]
 	_army.value_changed.connect(func(v: float) -> void:
 		if not _updating: Game.economy().set_army_maintenance(Game.player, v))
 	var navy := _slider_row(box, "Navy maintenance", 0.0, 1.0,
-		"Navy upkeep scales with your coastal development.")
+		"Lower maintenance saves money but slows ship repairs.")
 	_navy = navy[0]
 	_navy_label = navy[1]
 	_navy.value_changed.connect(func(v: float) -> void:
@@ -101,11 +107,12 @@ func _ready() -> void:
 	Events.treasury_changed.connect(func(ci: int) -> void: if ci == Game.player: refresh())
 	Events.month_passed.connect(func(_d: GameDate) -> void: refresh())
 	visibility_changed.connect(refresh)
-	hide()
+	if not embedded:
+		hide()
 
 
 func refresh() -> void:
-	if not visible or Game.player < 0:
+	if not is_visible_in_tree() or Game.player < 0:
 		return
 	var eco := Game.economy()
 	var ci := Game.player

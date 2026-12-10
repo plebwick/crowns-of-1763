@@ -9,6 +9,12 @@ signal owner_changed(province_id: int, old_owner: int, new_owner: int)
 signal province_changed(province_id: int)
 signal treasury_changed(country_index: int)
 signal country_bankrupt(country_index: int)
+## Something worth telling players about. 'country' is the main country
+## involved (-1 for world news); category is e.g. &"war", &"battle", &"court".
+signal message(country: int, text: String, category: StringName)
+## Armies or fleets were created, moved, changed or removed.
+signal armies_changed
+signal war_changed
 
 var map_width: int
 var map_height: int
@@ -29,6 +35,10 @@ var religions: Array[GameDef] = []
 var culture_groups := {}   ## group id -> display name
 var _def_index := {}       ## "kind:id" -> index
 var key_to_id := {}
+## First sea zone id. Land provinces are 1 .. sea_start-1, sea zones after.
+var sea_start := 1 << 30
+var lat_top := 76.0
+var lat_bottom := -56.0
 
 var scenario_path := ""
 var scenario_name := ""
@@ -57,6 +67,38 @@ func culture_accepted(country: Country, culture_index: int) -> bool:
 
 func province_count() -> int:
 	return provinces.size() - 1
+
+
+func land_count() -> int:
+	return mini(provinces.size(), sea_start) - 1
+
+
+func is_sea(id: int) -> bool:
+	return id >= sea_start
+
+
+func is_land(id: int) -> bool:
+	return id > 0 and id < sea_start and id < provinces.size()
+
+
+## Ids of all land provinces, for loops that should skip sea zones.
+func land_ids() -> Array:
+	return range(1, land_count() + 1)
+
+
+## Map pixel of a longitude/latitude (Miller projection, as in tools/mapgen).
+func pixel_of(lon: float, lat: float) -> Vector2:
+	var my := func(la: float) -> float: return 1.25 * log(tan(PI / 4 + 0.4 * deg_to_rad(la)))
+	var x := (lon + 180.0) / 360.0 * map_width
+	var y: float = (my.call(lat_top) - my.call(lat)) / (my.call(lat_top) - my.call(lat_bottom)) * map_height
+	return Vector2(x, y)
+
+
+## Shortest distance between two map positions with east-west wrap.
+func map_distance(a: Vector2, b: Vector2) -> float:
+	var dx := absf(a.x - b.x)
+	dx = minf(dx, map_width - dx)
+	return Vector2(dx, a.y - b.y).length()
 
 
 func get_province(id: int) -> Province:

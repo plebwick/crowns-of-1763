@@ -11,10 +11,24 @@ var _by_id := {}
 static func create_default(w: World) -> Simulation:
 	var sim := Simulation.new()
 	sim.world = w
-	# Add future systems here, in tick order:
-	#   sim.add(DiplomacySystem.new())
-	#   sim.add(MilitarySystem.new())
-	sim.add(EconomySystem.new())
+	# Systems in tick order. They may hold references to each other; link
+	# them before setup so each can query the others from the first tick.
+	var realm := RealmSystem.new()
+	var diplomacy := DiplomacySystem.new()
+	var military := MilitarySystem.new()
+	var economy := EconomySystem.new()
+	diplomacy.realm = realm
+	diplomacy.military = military
+	military.realm = realm
+	military.diplomacy = diplomacy
+	military.economy = economy
+	economy.realm = realm
+	economy.military = military
+	sim.add(realm)
+	sim.add(diplomacy)
+	sim.add(military)
+	military.start_scenario()
+	sim.add(economy)
 	sim.add(RealmStatsSystem.new())
 	return sim
 

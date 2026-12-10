@@ -91,8 +91,9 @@ def main():
     defs_path = os.path.join(data, "map", "provinces.json")
     defs = json.load(open(defs_path, encoding="utf-8"))
     W, H = defs["width"], defs["height"]
-    provs = defs["provinces"]
-    n = len(provs) + 1
+    # sea zones (from build_sea_zones.py) keep their own "ocean" terrain and no people
+    provs = [p for p in defs["provinces"] if not p.get("sea")]
+    n = len(defs["provinces"]) + 1
     img = np.asarray(Image.open(os.path.join(data, "map", "provinces.png")).convert("RGB"))
     ids = img[..., 0].astype(np.int32) + img[..., 1].astype(np.int32) * 256
     flat = ids.ravel()

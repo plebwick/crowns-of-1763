@@ -1,0 +1,31 @@
+{
+ "_comment": "Rulers on the start date: name, birth year and administrative/diplomatic/military skill (0-6). Skills are game estimates, not history. Countries not listed get a generated ruler.",
+ "rulers": {
+  "GBR": {"name": "George III", "born": 1738, "adm": 3, "dip": 2, "mil": 2},
+  "FRA": {"name": "Louis XV", "born": 1710, "adm": 2, "dip": 3, "mil": 1},
+  "SPA": {"name": "Charles III", "born": 1716, "adm": 5, "dip": 3, "mil": 2},
+  "POR": {"name": "Joseph I", "born": 1714, "adm": 2, "dip": 2, "mil": 1},
+  "PRU": {"name": "Frederick II", "born": 1712, "adm": 5, "dip": 4, "mil": 6},
+  "HAB": {"name": "Maria Theresa", "born": 1717, "adm": 5, "dip": 4, "mil": 2},
+  "RUS": {"name": "Catherine II", "born": 1729, "adm": 5, "dip": 5, "mil": 3},
+  "TUR": {"name": "Mustafa III", "born": 1717, "adm": 3, "dip": 2, "mil": 2},
+  "SWE": {"name": "Adolf Frederick", "born": 1710, "adm": 1, "dip": 2, "mil": 1},
+  "DEN": {"name": "Frederick V", "born": 1723, "adm": 2, "dip": 2, "mil": 1},
+  "PLC": {"name": "Augustus III", "born": 1696, "adm": 1, "dip": 2, "mil": 1},
+  "SAX": {"name": "Frederick Christian", "born": 1722, "adm": 3, "dip": 2, "mil": 1},
+  "NED": {"name": "William V (regency)", "born": 1748, "adm": 2, "dip": 3, "mil": 1},
+  "PAP": {"name": "Clement XIII", "born": 1693, "adm": 2, "dip": 3, "mil": 0},
+  "NAP": {"name": "Ferdinand IV", "born": 1751, "adm": 1, "dip": 1, "mil": 1},
+  "SAR": {"name": "Charles Emmanuel III", "born": 1701, "adm": 3, "dip": 3, "mil": 3},
+  "VEN": {"name": "Doge Alvise IV Mocenigo", "born": 1701, "adm": 3, "dip": 3, "mil": 1},
+  "BAV": {"name": "Maximilian III Joseph", "born": 1727, "adm": 3, "dip": 2, "mil": 1},
+  "QNG": {"name": "Qianlong Emperor", "born": 1711, "adm": 5, "dip": 3, "mil": 4},
+  "JAP": {"name": "Tokugawa Ieharu", "born": 1737, "adm": 2, "dip": 1, "mil": 1},
+  "MUG": {"name": "Shah Alam II", "born": 1728, "adm": 2, "dip": 2, "mil": 1},
+  "MAR": {"name": "Madhavrao I", "born": 1745, "adm": 4, "dip": 3, "mil": 4},
+  "ZAN": {"name": "Karim Khan Zand", "born": 1705, "adm": 5, "dip": 3, "mil": 4},
+  "DUR": {"name": "Ahmad Shah Durrani", "born": 1722, "adm": 3, "dip": 3, "mil": 5},
+  "MYS": {"name": "Hyder Ali", "born": 1720, "adm": 4, "dip": 3, "mil": 5},
+  "MOR": {"name": "Mohammed ben Abdallah", "born": 1710, "adm": 4, "dip": 3, "mil": 2}
+ }
+}

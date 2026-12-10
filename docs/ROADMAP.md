@@ -15,13 +15,24 @@
       interest expenses; treasury, tax level, maintenance sliders, loans, bankruptcy
 - [x] Develop provinces with money; slow natural growth; simple AI investment
 
+## v0.3
+- [x] 349 sea zones generated from Natural Earth (tools/mapgen/build_sea_zones.py)
+- [x] Armies (infantry, cavalry, artillery) and fleets (ships of the line, frigates, galleys,
+      transports): recruitment, upkeep, manpower, sailors, force limits, reinforcement
+- [x] Movement with A* over provinces; armies cross the sea on their own transports
+- [x] Battles (dice, fire/shock phases, terrain, morale, combat width), retreats, naval battles
+- [x] Forts, sieges, occupation (striped on the map), war score, peace deals, truces
+- [x] Diplomacy: opinion, improve relations, alliances, subjects, call to arms, AI wars and peace
+- [x] Rulers, stability, prestige, war exhaustion, three kinds of power points, technology
+- [x] UI: top bar resources, nation screen with 12 tabs, outliner, army panel, peace screen,
+      peace offers, news feed, diplomatic map mode
+
 ## Next
+- [ ] Generals and admirals, attrition and supply limits
+- [ ] AI naval invasions and fleet use
 - [ ] Trade nodes and goods (replace the flat trade income)
-- [ ] Buildings, and real armies/navies replacing the maintenance placeholders
+- [ ] Buildings (forts the player can build, workshops, docks)
+- [ ] Idea groups, government reforms, estates, advisors, heirs (tabs exist as placeholders)
 - [ ] Culture acceptance and religious tolerance as player choices
-- [ ] Diplomacy: relations, alliances, subjects (Hanover in union with Britain, Courland under Poland)
-- [ ] Military: armies, movement over province adjacency, battles, sieges (Province.controller)
-- [ ] Sea zones and navies
 - [ ] Events and decisions as data (colonial unrest, revolutions) with emergent triggers
-- [ ] AI for other nations
 - [ ] Better province names and finer German/Italian/Indian borders

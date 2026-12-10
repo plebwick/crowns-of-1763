@@ -10,6 +10,8 @@ var _owner: Button
 var _body: Label
 var _economy: Label
 var _develop: Button
+var _military: VBoxContainer
+var _recruit: GridContainer
 var _province := 0
 
 
@@ -40,7 +42,7 @@ func _ready() -> void:
 	_owner = Button.new()
 	_owner.flat = true
 	_owner.focus_mode = Control.FOCUS_NONE
-	_owner.tooltip_text = "Show this nation's capital"
+	_owner.tooltip_text = "Open this nation's screen"
 	_owner.pressed.connect(_on_owner_pressed)
 	owner_row.add_child(_owner)
 	box.add_child(owner_row)
@@ -55,6 +57,14 @@ func _ready() -> void:
 	_develop.tooltip_text = "Invest in roads, workshops and farmland. Raises development by 1."
 	_develop.pressed.connect(_on_develop)
 	box.add_child(_develop)
+	_military = VBoxContainer.new()
+	_military.add_theme_constant_override("separation", 4)
+	box.add_child(_military)
+	_recruit = GridContainer.new()
+	_recruit.columns = 2
+	_recruit.add_theme_constant_override("h_separation", 6)
+	_recruit.add_theme_constant_override("v_separation", 6)
+	box.add_child(_recruit)
 
 	Events.province_selected.connect(show_province)
 	Events.province_owner_changed.connect(func(pid: int, _o: int, _n: int) -> void:
@@ -64,6 +74,10 @@ func _ready() -> void:
 	Events.treasury_changed.connect(func(_ci: int) -> void:
 		if visible: show_province(_province))
 	Events.month_passed.connect(func(_d: GameDate) -> void:
+		if visible: show_province(_province))
+	Events.armies_changed.connect(func() -> void:
+		if visible: show_province(_province))
+	Events.war_changed.connect(func() -> void:
 		if visible: show_province(_province))
 	hide()
 
@@ -75,6 +89,11 @@ func show_province(pid: int) -> void:
 		hide()
 		return
 	_title.text = p.name
+	if p.is_sea:
+		_show_sea(p)
+		return
+	_economy.show()
+	_body.show()
 	var c := world.get_country(p.owner)
 	_owner_swatch.color = c.color if c else MapModes.UNCLAIMED
 	_owner.text = c.name if c else "Unclaimed land"
@@ -106,7 +125,89 @@ func show_province(pid: int) -> void:
 	if mine:
 		_develop.text = "Develop (%s %d)" % [eco.symbol, int(eco.develop_cost(pid))]
 		_develop.disabled = not eco.can_develop(Game.player, pid)
+	_fill_military(p, c)
 	show()
+
+
+func _show_sea(p: Province) -> void:
+	_owner_swatch.color = Color("#3a5a78")
+	_owner.text = "Sea zone"
+	_owner.disabled = true
+	_body.text = "Area: %s km²\nFleets sail here. Armies can cross\nwhen your transports are here." % UiTheme.format_number(p.area_km2)
+	_economy.hide()
+	_develop.hide()
+	UiTheme.clear(_recruit)
+	_list_stacks(p)
+	show()
+
+
+func _list_stacks(p: Province) -> void:
+	UiTheme.clear(_military)
+	var mil := Game.military()
+	if mil == null:
+		return
+	var here := mil.armies_at(p.id)
+	if here.is_empty():
+		return
+	_military.add_child(HSeparator.new())
+	_military.add_child(UiTheme.section("Forces here"))
+	for a in here:
+		var b := Button.new()
+		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.icon = UiTheme.swatch_texture(world.countries[a.owner].color)
+		b.text = "%s (%s)  %s" % [a.name, world.countries[a.owner].adjective, a.strength_label()]
+		var aid := a.id
+		b.pressed.connect(func() -> void: Game.select_armies([aid]))
+		_military.add_child(b)
+
+
+func _fill_military(p: Province, c: Country) -> void:
+	var mil := Game.military()
+	UiTheme.clear(_recruit)
+	_list_stacks(p)
+	if mil == null:
+		return
+	var lines := []
+	var f := mil.fort_level[p.id]
+	lines.append("Fort level %d" % f if f > 0 else "No fortress")
+	if p.controller != p.owner and p.controller >= 0:
+		lines.append("Occupied by %s" % world.countries[p.controller].name)
+	var sieger := mil.besieger(p.id)
+	if sieger:
+		lines.append("Under siege by %s: %d%%" % [world.countries[sieger.owner].name,
+			roundi(sieger.siege_progress / mil.siege_days_needed(p.id) * 100.0)])
+	var l := UiTheme.label("\n".join(lines), 14, UiTheme.TEXT_DIM)
+	_military.add_child(l)
+	_military.move_child(l, 0)
+	if c == null or c.index != Game.player:
+		return
+	_recruit.add_child(UiTheme.section("Recruit"))
+	_recruit.add_child(Control.new())
+	var types: Array[StringName] = []
+	types.append_array(MilitarySystem.LAND_TYPES)
+	if mil.is_port(p.id):
+		types.append_array(MilitarySystem.NAVAL_TYPES)
+	var eco := Game.economy()
+	for t in types:
+		var d := mil.unit_def(t)
+		var why := mil.recruit_block_reason(Game.player, p.id, t)
+		var b := UiTheme.button("%s (%s %d)" % [d["name"], eco.symbol, int(d["cost"])], func() -> void:
+			mil.recruit(Game.player, p.id, t)
+			show_province(p.id),
+			"%s\nCost %d, upkeep %.2f a month, %d days to %s.%s" % [d["name"], int(d["cost"]), float(d["upkeep"]),
+				int(d["build_days"]), "build" if mil.is_naval_type(t) else "train",
+				("\n" + why) if why != "" else ""])
+		b.disabled = why != ""
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_recruit.add_child(b)
+	var q := []
+	for item in mil.queue_of(Game.player):
+		if item["province"] == p.id:
+			q.append("%s: %d days" % [mil.unit_name(StringName(item["type"])), int(item["days_left"])])
+	if not q.is_empty():
+		_military.add_child(UiTheme.dim_label("In training: " + ", ".join(q)))
 
 
 func _format_population(k: float) -> String:
@@ -124,6 +225,5 @@ func _on_develop() -> void:
 func _on_owner_pressed() -> void:
 	var p := world.get_province(_province)
 	var c := world.get_country(p.owner) if p else null
-	if c and c.capital:
-		Events.province_selected.emit(c.capital)
-		Events.focus_map_on.emit(world.get_province(c.capital).center)
+	if c:
+		Events.open_country_window.emit(c.index, "")

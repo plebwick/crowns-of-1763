@@ -1,7 +1,7 @@
 extends Node
 ## Automated visual tour used for screenshots and smoke tests:
 ##   godot --path game -- --tour=/tmp/shots
-## Walks through main menu, country selection and play, saving PNGs.
+## Walks through the menus, the map modes, the nation screen and a short war.
 
 var main: Node
 var out_dir := ""
@@ -13,38 +13,36 @@ func run() -> void:
 	await _shot("01_main_menu")
 	main._on_new_game()
 	await _wait(5)
-	var gbr: Country = Game.world.country_by_tag("GBR")
+	var w: World = Game.world
+	var gbr: Country = w.country_by_tag("GBR")
 	main.country_select._select(gbr.index, true)
 	_view(Vector2(4400, 900), 0.45)
 	await _wait(5)
 	await _shot("02_country_select")
 	main._on_play(gbr.index)
 	_view(Vector2(2380, 1130), 0.8)
-	Clock.set_speed(5)
-	Clock.set_paused(false)
-	await _wait(60)
-	Clock.set_paused(true)
-	var boston: int = Game.world.province_at(Vector2(2420, 1050))
+	_days(30)
+	var boston: int = w.province_at(Vector2(2420, 1050))
 	Events.province_selected.emit(boston)
 	await _wait(5)
 	await _shot("03_playing_america")
-	_view(Vector2(4250, 820), 1.6)
-	Events.province_selected.emit(Game.world.province_at(Vector2(4180, 860)))
-	await _wait(5)
-	await _shot("04_europe_zoomed")
-	_view(Vector2(4096, 1500), 0.12)
 	Events.province_selected.emit(0)
+	# Europe with armies and fleets
+	_view(Vector2(4150, 860), 1.1)
+	var mil: MilitarySystem = Game.military()
+	var home: Army = mil.armies_of(gbr.index)[0]
+	Game.select_armies([home.id])
+	await _wait(5)
+	await _shot("04_army_selected")
+	_view(Vector2(4096, 1500), 0.12)
 	await _wait(5)
 	await _shot("05_world")
-	Events.mapmode_changed.emit(MapModes.PROVINCES)
-	_view(Vector2(5900, 1150), 0.5)
-	await _wait(5)
-	await _shot("06_provinces_asia")
 	var shots := [
-		[MapModes.TERRAIN, Vector2(4300, 1000), 0.35, "07_terrain_europe"],
-		[MapModes.DEVELOPMENT, Vector2(4096, 1500), 0.12, "08_development_world"],
-		[MapModes.CULTURE, Vector2(4300, 950), 0.4, "09_culture_europe"],
-		[MapModes.RELIGION, Vector2(4096, 1500), 0.12, "10_religion_world"],
+		[MapModes.TERRAIN, Vector2(4300, 1000), 0.35, "06_terrain_europe"],
+		[MapModes.DEVELOPMENT, Vector2(4096, 1500), 0.12, "07_development_world"],
+		[MapModes.CULTURE, Vector2(4300, 950), 0.4, "08_culture_europe"],
+		[MapModes.RELIGION, Vector2(4096, 1500), 0.12, "09_religion_world"],
+		[MapModes.DIPLOMATIC, Vector2(4300, 950), 0.4, "10_diplomatic_europe"],
 	]
 	for s in shots:
 		Events.mapmode_changed.emit(s[0])
@@ -52,13 +50,59 @@ func run() -> void:
 		await _wait(5)
 		await _shot(s[3])
 	Events.mapmode_changed.emit(MapModes.POLITICAL)
-	_view(Vector2(4180, 860), 1.2)
-	Events.province_selected.emit(Game.world.country_by_tag("GBR").capital)
-	main.economy_panel.visible = true
+	Game.select_armies([])
+	# the nation screen
+	_view(Vector2(4180, 860), 1.0)
+	for tab in ["court", "government", "economy", "technology", "military", "diplomacy", "ideas", "ledger"]:
+		main.country_window.open(gbr.index, tab)
+		await _wait(4)
+		await _shot("11_nation_" + tab)
+	main.country_window.open(w.country_by_tag("FRA").index, "diplomacy")
+	await _wait(4)
+	await _shot("12_foreign_france")
+	main.country_window.hide()
+	# a short war with France
+	var dip: DiplomacySystem = Game.diplomacy()
+	var war := dip.declare_war(gbr.index, w.country_by_tag("FRA").index)
+	print("war: ", war.name if war else "refused", " attackers ", war.attackers if war else [], " defenders ", war.defenders if war else [])
+	var calais: int = w.province_at(w.pixel_of(1.85, 50.95))
+	var dover_sea := 0
+	for n in w.provinces[calais].neighbors:
+		if w.is_sea(n):
+			dover_sea = n
+	var fleet: Army = mil.armies_of(gbr.index, true)[0]
+	print("fleet order: ", mil.order_move(fleet, dover_sea), " fleet at ", w.provinces[fleet.location].name, " target ", w.provinces[dover_sea].name)
+	_days(25)
+	print("army order (via the Channel): ", mil.order_move(home, calais))
+	Game.select_armies([home.id])
+	_view(w.provinces[calais].center, 1.3)
 	await _wait(5)
-	await _shot("11_economy_panel")
-	print("tour date: ", Game.world.date.to_display())
+	await _shot("13_crossing_the_channel")
+	_days(70)
+	Game.select_armies([home.id])
+	_view(w.provinces[calais].center, 1.1)
+	await _wait(5)
+	await _shot("14_war_in_france")
+	print("war score: ", dip.war_score_for(war, 0) if dip.wars.has(war) else "war over")
+	if dip.wars.has(war):
+		main.peace_window.open(war.id)
+		await _wait(5)
+		await _shot("15_peace_window")
+		main.peace_window.hide()
+	Events.province_selected.emit(gbr.capital)
+	main.outliner._dirty = true
+	await _wait(5)
+	await _shot("16_province_recruit")
+	print("messages: ", Game.messages.size())
+	for m in Game.messages.slice(-12):
+		print("  ", m["date"], " ", m["text"])
+	print("tour date: ", w.date.to_display())
 	get_tree().quit()
+
+
+func _days(n: int) -> void:
+	for i in n:
+		Clock.advance_one_day()
 
 
 func _view(pos: Vector2, z: float) -> void:

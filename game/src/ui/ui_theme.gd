@@ -141,3 +141,74 @@ static func format_number(n: int) -> String:
 		out = "," + s.substr(s.length() - 3) + out
 		s = s.substr(0, s.length() - 3)
 	return ("-" if n < 0 else "") + s + out
+
+
+static func button(text: String, cb: Callable, tip := "") -> Button:
+	var b := Button.new()
+	b.text = text
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(cb)
+	return b
+
+
+static func clear(node: Node) -> void:
+	for c in node.get_children():
+		node.remove_child(c)
+		c.queue_free()
+
+
+static func label(text: String, size := 15, color := TEXT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+## A thin horizontal bar (0..1) with a colour, e.g. for strength or morale.
+static func bar(value: float, color: Color, width := 120.0, height := 8.0) -> Control:
+	var back := ColorRect.new()
+	back.color = Color(0, 0, 0, 0.5)
+	back.custom_minimum_size = Vector2(width, height)
+	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var front := ColorRect.new()
+	front.color = color
+	front.size = Vector2(width * clampf(value, 0.0, 1.0), height)
+	back.add_child(front)
+	return back
+
+
+static func section(text: String) -> Label:
+	return dim_label(text.to_upper(), 13)
+
+
+## Window frame used by the large panels: title, close button, body box.
+static func window(panel: PanelContainer, title: String, min_size: Vector2) -> VBoxContainer:
+	panel.custom_minimum_size = min_size
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	var head := HBoxContainer.new()
+	var t := title_label(title, 22)
+	t.name = "Title"
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	head.add_child(button("✕", panel.hide, "Close (Esc)"))
+	box.add_child(head)
+	return box
+
+
+static func good_bad(v: float) -> Color:
+	return Color("#8fd16a") if v >= 0 else Color("#e57a5a")
+
+
+static func short_number(v: float) -> String:
+	var a := absf(v)
+	if a >= 1000000.0:
+		return "%.1fM" % (v / 1000000.0)
+	if a >= 10000.0:
+		return "%dk" % roundi(v / 1000.0)
+	if a >= 1000.0:
+		return "%.1fk" % (v / 1000.0)
+	return "%d" % roundi(v)
