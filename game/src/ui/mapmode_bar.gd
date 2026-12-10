@@ -1,6 +1,6 @@
 class_name MapmodeBar
 extends PanelContainer
-## Buttons to switch map modes (keys F1..F3 / Q, E cycle).
+## Buttons to switch map modes (keys F1..F6 / Q, E cycle).
 
 var _buttons := {}
 
@@ -24,4 +24,9 @@ func _ready() -> void:
 		_buttons[m] = b
 	_buttons[MapModes.POLITICAL].button_pressed = true
 
-	Events.mapmode_changed.connect(func(m: StringName) -> void: _buttons[m].set_pressed_no_signal(true))
+	Events.mapmode_changed.connect(_on_mapmode_changed)
+
+
+func _on_mapmode_changed(mode: StringName) -> void:
+	for m: StringName in _buttons:
+		_buttons[m].set_pressed_no_signal(m == mode)

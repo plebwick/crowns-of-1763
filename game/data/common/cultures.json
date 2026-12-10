@@ -1,0 +1,1604 @@
+{
+ "groups": {
+  "british": "British",
+  "french": "French",
+  "iberian": "Iberian",
+  "italian": "Italian",
+  "german": "German",
+  "scandinavian": "Scandinavian",
+  "finno_ugric": "Finno-Ugric",
+  "baltic": "Baltic",
+  "west_slavic": "West Slavic",
+  "east_slavic": "East Slavic",
+  "south_slavic": "South Slavic",
+  "balkan": "Balkan",
+  "caucasian": "Caucasian",
+  "turkic": "Turkic",
+  "mongolic": "Mongolic",
+  "arab": "Arab",
+  "berber": "Berber",
+  "iranian": "Iranian",
+  "indian": "Indian",
+  "dravidian": "Dravidian",
+  "east_asian": "East Asian",
+  "southeast_asian": "Southeast Asian",
+  "west_african": "West African",
+  "central_african": "Central African",
+  "east_african": "East African",
+  "southern_african": "Southern African",
+  "north_american": "North American",
+  "meso_american": "Mesoamerican",
+  "south_american": "South American",
+  "oceanian": "Oceanian"
+ },
+ "cultures": [
+  {
+   "id": "english",
+   "name": "English",
+   "group": "british",
+   "religion": "anglican",
+   "color": "#8c5b63"
+  },
+  {
+   "id": "scottish",
+   "name": "Scottish",
+   "group": "british",
+   "religion": "reformed",
+   "color": "#a54e56"
+  },
+  {
+   "id": "welsh",
+   "name": "Welsh",
+   "group": "british",
+   "religion": "anglican",
+   "color": "#bf3939"
+  },
+  {
+   "id": "irish",
+   "name": "Irish",
+   "group": "british",
+   "religion": "catholic",
+   "color": "#d88279"
+  },
+  {
+   "id": "anglo_american",
+   "name": "Anglo-American",
+   "group": "british",
+   "religion": "protestant",
+   "color": "#f2785d"
+  },
+  {
+   "id": "french",
+   "name": "French",
+   "group": "french",
+   "religion": "catholic",
+   "color": "#5b718c"
+  },
+  {
+   "id": "occitan",
+   "name": "Occitan",
+   "group": "french",
+   "religion": "catholic",
+   "color": "#4e6ea5"
+  },
+  {
+   "id": "breton",
+   "name": "Breton",
+   "group": "french",
+   "religion": "catholic",
+   "color": "#395ebf"
+  },
+  {
+   "id": "walloon",
+   "name": "Walloon",
+   "group": "french",
+   "religion": "catholic",
+   "color": "#798bd8"
+  },
+  {
+   "id": "quebecois",
+   "name": "Canadien",
+   "group": "french",
+   "religion": "catholic",
+   "color": "#5d6cf2"
+  },
+  {
+   "id": "castilian",
+   "name": "Castilian",
+   "group": "iberian",
+   "religion": "catholic",
+   "color": "#8c755b"
+  },
+  {
+   "id": "andalusian",
+   "name": "Andalusian",
+   "group": "iberian",
+   "religion": "catholic",
+   "color": "#9a6e2e"
+  },
+  {
+   "id": "catalan",
+   "name": "Catalan",
+   "group": "iberian",
+   "religion": "catholic",
+   "color": "#a9823b"
+  },
+  {
+   "id": "galician",
+   "name": "Galician",
+   "group": "iberian",
+   "religion": "catholic",
+   "color": "#b79649"
+  },
+  {
+   "id": "basque",
+   "name": "Basque",
+   "group": "iberian",
+   "religion": "catholic",
+   "color": "#c6aa59"
+  },
+  {
+   "id": "portuguese",
+   "name": "Portuguese",
+   "group": "iberian",
+   "religion": "catholic",
+   "color": "#d5bf6a"
+  },
+  {
+   "id": "criollo",
+   "name": "Criollo",
+   "group": "iberian",
+   "religion": "catholic",
+   "color": "#e3d47d"
+  },
+  {
+   "id": "brazilian",
+   "name": "Brazilian",
+   "group": "iberian",
+   "religion": "catholic",
+   "color": "#f2e891"
+  },
+  {
+   "id": "piedmontese",
+   "name": "Piedmontese",
+   "group": "italian",
+   "religion": "catholic",
+   "color": "#6d8c5b"
+  },
+  {
+   "id": "lombard",
+   "name": "Lombard",
+   "group": "italian",
+   "religion": "catholic",
+   "color": "#5b963c"
+  },
+  {
+   "id": "venetian",
+   "name": "Venetian",
+   "group": "italian",
+   "religion": "catholic",
+   "color": "#6ea057"
+  },
+  {
+   "id": "ligurian",
+   "name": "Ligurian",
+   "group": "italian",
+   "religion": "catholic",
+   "color": "#53aa33"
+  },
+  {
+   "id": "tuscan",
+   "name": "Tuscan",
+   "group": "italian",
+   "religion": "catholic",
+   "color": "#67b54f"
+  },
+  {
+   "id": "roman",
+   "name": "Roman",
+   "group": "italian",
+   "religion": "catholic",
+   "color": "#7ebf6e"
+  },
+  {
+   "id": "neapolitan",
+   "name": "Neapolitan",
+   "group": "italian",
+   "religion": "catholic",
+   "color": "#59c943"
+  },
+  {
+   "id": "sicilian",
+   "name": "Sicilian",
+   "group": "italian",
+   "religion": "catholic",
+   "color": "#72d364"
+  },
+  {
+   "id": "sardinian",
+   "name": "Sardinian",
+   "group": "italian",
+   "religion": "catholic",
+   "color": "#90dd88"
+  },
+  {
+   "id": "corsican",
+   "name": "Corsican",
+   "group": "italian",
+   "religion": "catholic",
+   "color": "#5ee855"
+  },
+  {
+   "id": "maltese",
+   "name": "Maltese",
+   "group": "italian",
+   "religion": "catholic",
+   "color": "#7df27b"
+  },
+  {
+   "id": "prussian",
+   "name": "Prussian",
+   "group": "german",
+   "religion": "protestant",
+   "color": "#8c695b"
+  },
+  {
+   "id": "low_saxon",
+   "name": "Low Saxon",
+   "group": "german",
+   "religion": "protestant",
+   "color": "#955c3f"
+  },
+  {
+   "id": "saxon",
+   "name": "Saxon",
+   "group": "german",
+   "religion": "protestant",
+   "color": "#9e755d"
+  },
+  {
+   "id": "rhenish",
+   "name": "Rhenish",
+   "group": "german",
+   "religion": "catholic",
+   "color": "#a8673d"
+  },
+  {
+   "id": "hessian",
+   "name": "Hessian",
+   "group": "german",
+   "religion": "reformed",
+   "color": "#b1815c"
+  },
+  {
+   "id": "swabian",
+   "name": "Swabian",
+   "group": "german",
+   "religion": "protestant",
+   "color": "#ba7437"
+  },
+  {
+   "id": "bavarian",
+   "name": "Bavarian",
+   "group": "german",
+   "religion": "catholic",
+   "color": "#c38e59"
+  },
+  {
+   "id": "austrian",
+   "name": "Austrian",
+   "group": "german",
+   "religion": "catholic",
+   "color": "#cda87e"
+  },
+  {
+   "id": "swiss",
+   "name": "Swiss",
+   "group": "german",
+   "religion": "reformed",
+   "color": "#d69d54"
+  },
+  {
+   "id": "dutch",
+   "name": "Dutch",
+   "group": "german",
+   "religion": "reformed",
+   "color": "#dfb77c"
+  },
+  {
+   "id": "flemish",
+   "name": "Flemish",
+   "group": "german",
+   "religion": "catholic",
+   "color": "#e8ae4d"
+  },
+  {
+   "id": "cape_dutch",
+   "name": "Cape Dutch",
+   "group": "german",
+   "religion": "reformed",
+   "color": "#f2c876"
+  },
+  {
+   "id": "danish",
+   "name": "Danish",
+   "group": "scandinavian",
+   "religion": "protestant",
+   "color": "#5b868c"
+  },
+  {
+   "id": "norwegian",
+   "name": "Norwegian",
+   "group": "scandinavian",
+   "religion": "protestant",
+   "color": "#3490ae"
+  },
+  {
+   "id": "swedish",
+   "name": "Swedish",
+   "group": "scandinavian",
+   "religion": "protestant",
+   "color": "#56a4d0"
+  },
+  {
+   "id": "icelandic",
+   "name": "Icelandic",
+   "group": "scandinavian",
+   "religion": "protestant",
+   "color": "#81bbf2"
+  },
+  {
+   "id": "finnish",
+   "name": "Finnish",
+   "group": "finno_ugric",
+   "religion": "protestant",
+   "color": "#5b8c7d"
+  },
+  {
+   "id": "estonian",
+   "name": "Estonian",
+   "group": "finno_ugric",
+   "religion": "protestant",
+   "color": "#4ea593"
+  },
+  {
+   "id": "hungarian",
+   "name": "Hungarian",
+   "group": "finno_ugric",
+   "religion": "catholic",
+   "color": "#39bfaf"
+  },
+  {
+   "id": "sami",
+   "name": "Sami",
+   "group": "finno_ugric",
+   "religion": "protestant",
+   "color": "#79d8d5"
+  },
+  {
+   "id": "komi",
+   "name": "Permian",
+   "group": "finno_ugric",
+   "religion": "orthodox",
+   "color": "#5de9f2"
+  },
+  {
+   "id": "lithuanian",
+   "name": "Lithuanian",
+   "group": "baltic",
+   "religion": "catholic",
+   "color": "#5b8c65"
+  },
+  {
+   "id": "latvian",
+   "name": "Latvian",
+   "group": "baltic",
+   "religion": "protestant",
+   "color": "#48f2ab"
+  },
+  {
+   "id": "polish",
+   "name": "Polish",
+   "group": "west_slavic",
+   "religion": "catholic",
+   "color": "#8c5b87"
+  },
+  {
+   "id": "czech",
+   "name": "Czech",
+   "group": "west_slavic",
+   "religion": "catholic",
+   "color": "#bf5aa3"
+  },
+  {
+   "id": "slovak",
+   "name": "Slovak",
+   "group": "west_slavic",
+   "religion": "catholic",
+   "color": "#f248a4"
+  },
+  {
+   "id": "russian",
+   "name": "Russian",
+   "group": "east_slavic",
+   "religion": "orthodox",
+   "color": "#5c8c5b"
+  },
+  {
+   "id": "ruthenian",
+   "name": "Ruthenian",
+   "group": "east_slavic",
+   "religion": "orthodox",
+   "color": "#34ae40"
+  },
+  {
+   "id": "belarusian",
+   "name": "Belarusian",
+   "group": "east_slavic",
+   "religion": "orthodox",
+   "color": "#56d071"
+  },
+  {
+   "id": "cossack",
+   "name": "Cossack",
+   "group": "east_slavic",
+   "religion": "orthodox",
+   "color": "#81f2a7"
+  },
+  {
+   "id": "slovene",
+   "name": "Slovene",
+   "group": "south_slavic",
+   "religion": "catholic",
+   "color": "#5c5b8c"
+  },
+  {
+   "id": "croatian",
+   "name": "Croatian",
+   "group": "south_slavic",
+   "religion": "catholic",
+   "color": "#584ea5"
+  },
+  {
+   "id": "serbian",
+   "name": "Serbian",
+   "group": "south_slavic",
+   "religion": "orthodox",
+   "color": "#5439bf"
+  },
+  {
+   "id": "bosniak",
+   "name": "Bosniak",
+   "group": "south_slavic",
+   "religion": "sunni",
+   "color": "#9579d8"
+  },
+  {
+   "id": "bulgarian",
+   "name": "Bulgarian",
+   "group": "south_slavic",
+   "religion": "orthodox",
+   "color": "#965df2"
+  },
+  {
+   "id": "greek",
+   "name": "Greek",
+   "group": "balkan",
+   "religion": "orthodox",
+   "color": "#8c875b"
+  },
+  {
+   "id": "albanian",
+   "name": "Albanian",
+   "group": "balkan",
+   "religion": "sunni",
+   "color": "#b7bf5a"
+  },
+  {
+   "id": "romanian",
+   "name": "Romanian",
+   "group": "balkan",
+   "religion": "orthodox",
+   "color": "#c6f248"
+  },
+  {
+   "id": "georgian",
+   "name": "Georgian",
+   "group": "caucasian",
+   "religion": "orthodox",
+   "color": "#8c5b72"
+  },
+  {
+   "id": "armenian",
+   "name": "Armenian",
+   "group": "caucasian",
+   "religion": "miaphysite",
+   "color": "#a54e70"
+  },
+  {
+   "id": "circassian",
+   "name": "Circassian",
+   "group": "caucasian",
+   "religion": "sunni",
+   "color": "#bf3961"
+  },
+  {
+   "id": "chechen",
+   "name": "Vainakh",
+   "group": "caucasian",
+   "religion": "sunni",
+   "color": "#d8798d"
+  },
+  {
+   "id": "avar",
+   "name": "Dagestani",
+   "group": "caucasian",
+   "religion": "sunni",
+   "color": "#f25d6f"
+  },
+  {
+   "id": "turkish",
+   "name": "Turkish",
+   "group": "turkic",
+   "religion": "sunni",
+   "color": "#5b8c74"
+  },
+  {
+   "id": "azeri",
+   "name": "Azeri",
+   "group": "turkic",
+   "religion": "shia",
+   "color": "#3c966e"
+  },
+  {
+   "id": "tatar",
+   "name": "Tatar",
+   "group": "turkic",
+   "religion": "sunni",
+   "color": "#57a082"
+  },
+  {
+   "id": "bashkir",
+   "name": "Bashkir",
+   "group": "turkic",
+   "religion": "sunni",
+   "color": "#33aa7e"
+  },
+  {
+   "id": "kazakh",
+   "name": "Kazakh",
+   "group": "turkic",
+   "religion": "sunni",
+   "color": "#4fb592"
+  },
+  {
+   "id": "uzbek",
+   "name": "Uzbek",
+   "group": "turkic",
+   "religion": "sunni",
+   "color": "#6ebfa7"
+  },
+  {
+   "id": "turkmen",
+   "name": "Turkmen",
+   "group": "turkic",
+   "religion": "sunni",
+   "color": "#43c9a6"
+  },
+  {
+   "id": "kyrgyz",
+   "name": "Kyrgyz",
+   "group": "turkic",
+   "religion": "sunni",
+   "color": "#64d3ba"
+  },
+  {
+   "id": "uyghur",
+   "name": "Uyghur",
+   "group": "turkic",
+   "religion": "sunni",
+   "color": "#88ddcd"
+  },
+  {
+   "id": "yakut",
+   "name": "Yakut",
+   "group": "turkic",
+   "religion": "animist",
+   "color": "#55e8d1"
+  },
+  {
+   "id": "siberian",
+   "name": "Siberian",
+   "group": "turkic",
+   "religion": "animist",
+   "color": "#7bf2e4"
+  },
+  {
+   "id": "mongol",
+   "name": "Mongol",
+   "group": "mongolic",
+   "religion": "vajrayana",
+   "color": "#8c815b"
+  },
+  {
+   "id": "kalmyk",
+   "name": "Kalmyk",
+   "group": "mongolic",
+   "religion": "vajrayana",
+   "color": "#bfbb5a"
+  },
+  {
+   "id": "buryat",
+   "name": "Buryat",
+   "group": "mongolic",
+   "religion": "vajrayana",
+   "color": "#daf248"
+  },
+  {
+   "id": "maghrebi",
+   "name": "Maghrebi",
+   "group": "arab",
+   "religion": "sunni",
+   "color": "#7c8c5b"
+  },
+  {
+   "id": "egyptian",
+   "name": "Egyptian",
+   "group": "arab",
+   "religion": "sunni",
+   "color": "#759739"
+  },
+  {
+   "id": "levantine",
+   "name": "Levantine",
+   "group": "arab",
+   "religion": "sunni",
+   "color": "#81a250"
+  },
+  {
+   "id": "iraqi",
+   "name": "Mesopotamian",
+   "group": "arab",
+   "religion": "sunni",
+   "color": "#90ae6a"
+  },
+  {
+   "id": "bedouin",
+   "name": "Bedouin",
+   "group": "arab",
+   "religion": "sunni",
+   "color": "#7eb93e"
+  },
+  {
+   "id": "hejazi",
+   "name": "Hejazi",
+   "group": "arab",
+   "religion": "sunni",
+   "color": "#8dc459"
+  },
+  {
+   "id": "yemeni",
+   "name": "Yemeni",
+   "group": "arab",
+   "religion": "sunni",
+   "color": "#9ed077"
+  },
+  {
+   "id": "omani",
+   "name": "Omani",
+   "group": "arab",
+   "religion": "ibadi",
+   "color": "#7fdb41"
+  },
+  {
+   "id": "sudanese",
+   "name": "Sudanese",
+   "group": "arab",
+   "religion": "sunni",
+   "color": "#90e660"
+  },
+  {
+   "id": "hassaniya",
+   "name": "Hassaniya",
+   "group": "arab",
+   "religion": "sunni",
+   "color": "#a5f281"
+  },
+  {
+   "id": "berber",
+   "name": "Amazigh",
+   "group": "berber",
+   "religion": "sunni",
+   "color": "#8c6f5b"
+  },
+  {
+   "id": "tuareg",
+   "name": "Tuareg",
+   "group": "berber",
+   "religion": "sunni",
+   "color": "#f2cc48"
+  },
+  {
+   "id": "persian",
+   "name": "Persian",
+   "group": "iranian",
+   "religion": "shia",
+   "color": "#648c5b"
+  },
+  {
+   "id": "kurdish",
+   "name": "Kurdish",
+   "group": "iranian",
+   "religion": "sunni",
+   "color": "#6d9d66"
+  },
+  {
+   "id": "luri",
+   "name": "Luri",
+   "group": "iranian",
+   "religion": "shia",
+   "color": "#76ae71"
+  },
+  {
+   "id": "pashtun",
+   "name": "Pashtun",
+   "group": "iranian",
+   "religion": "sunni",
+   "color": "#7dbf7c"
+  },
+  {
+   "id": "baloch",
+   "name": "Baloch",
+   "group": "iranian",
+   "religion": "sunni",
+   "color": "#87d08a"
+  },
+  {
+   "id": "tajik",
+   "name": "Tajik",
+   "group": "iranian",
+   "religion": "sunni",
+   "color": "#92e19a"
+  },
+  {
+   "id": "khorasani",
+   "name": "Khorasani",
+   "group": "iranian",
+   "religion": "shia",
+   "color": "#9df2ab"
+  },
+  {
+   "id": "hindustani",
+   "name": "Hindustani",
+   "group": "indian",
+   "religion": "hindu",
+   "color": "#8c635b"
+  },
+  {
+   "id": "bengali",
+   "name": "Bengali",
+   "group": "indian",
+   "religion": "hindu",
+   "color": "#945444"
+  },
+  {
+   "id": "bihari",
+   "name": "Bihari",
+   "group": "indian",
+   "religion": "hindu",
+   "color": "#9b7265"
+  },
+  {
+   "id": "oriya",
+   "name": "Odia",
+   "group": "indian",
+   "religion": "hindu",
+   "color": "#a3624b"
+  },
+  {
+   "id": "marathi",
+   "name": "Marathi",
+   "group": "indian",
+   "religion": "hindu",
+   "color": "#ab816f"
+  },
+  {
+   "id": "gujarati",
+   "name": "Gujarati",
+   "group": "indian",
+   "religion": "hindu",
+   "color": "#b37152"
+  },
+  {
+   "id": "rajput",
+   "name": "Rajasthani",
+   "group": "indian",
+   "religion": "hindu",
+   "color": "#bb9079"
+  },
+  {
+   "id": "punjabi",
+   "name": "Punjabi",
+   "group": "indian",
+   "religion": "sikh",
+   "color": "#c3815a"
+  },
+  {
+   "id": "kashmiri",
+   "name": "Kashmiri",
+   "group": "indian",
+   "religion": "sunni",
+   "color": "#cba083"
+  },
+  {
+   "id": "sindhi",
+   "name": "Sindhi",
+   "group": "indian",
+   "religion": "sunni",
+   "color": "#d29261"
+  },
+  {
+   "id": "pahari",
+   "name": "Pahari",
+   "group": "indian",
+   "religion": "hindu",
+   "color": "#dab18e"
+  },
+  {
+   "id": "assamese",
+   "name": "Assamese",
+   "group": "indian",
+   "religion": "hindu",
+   "color": "#e2a368"
+  },
+  {
+   "id": "nepali",
+   "name": "Nepali",
+   "group": "indian",
+   "religion": "hindu",
+   "color": "#eac298"
+  },
+  {
+   "id": "gondi",
+   "name": "Gond",
+   "group": "indian",
+   "religion": "animist",
+   "color": "#f2b66f"
+  },
+  {
+   "id": "telugu",
+   "name": "Telugu",
+   "group": "dravidian",
+   "religion": "hindu",
+   "color": "#8c5b5e"
+  },
+  {
+   "id": "kannada",
+   "name": "Kannada",
+   "group": "dravidian",
+   "religion": "hindu",
+   "color": "#a5514e"
+  },
+  {
+   "id": "tamil",
+   "name": "Tamil",
+   "group": "dravidian",
+   "religion": "hindu",
+   "color": "#bf4939"
+  },
+  {
+   "id": "malayali",
+   "name": "Malayali",
+   "group": "dravidian",
+   "religion": "hindu",
+   "color": "#d88d79"
+  },
+  {
+   "id": "sinhala",
+   "name": "Sinhalese",
+   "group": "dravidian",
+   "religion": "theravada",
+   "color": "#f28a5d"
+  },
+  {
+   "id": "han",
+   "name": "Han",
+   "group": "east_asian",
+   "religion": "confucian",
+   "color": "#8c5b6c"
+  },
+  {
+   "id": "cantonese",
+   "name": "Cantonese",
+   "group": "east_asian",
+   "religion": "confucian",
+   "color": "#963c59"
+  },
+  {
+   "id": "min",
+   "name": "Min",
+   "group": "east_asian",
+   "religion": "confucian",
+   "color": "#a0576c"
+  },
+  {
+   "id": "manchu",
+   "name": "Manchu",
+   "group": "east_asian",
+   "religion": "confucian",
+   "color": "#aa3351"
+  },
+  {
+   "id": "korean",
+   "name": "Korean",
+   "group": "east_asian",
+   "religion": "confucian",
+   "color": "#b54f65"
+  },
+  {
+   "id": "japanese",
+   "name": "Japanese",
+   "group": "east_asian",
+   "religion": "shinto",
+   "color": "#bf6e7d"
+  },
+  {
+   "id": "ryukyuan",
+   "name": "Ryukyuan",
+   "group": "east_asian",
+   "religion": "shinto",
+   "color": "#c94356"
+  },
+  {
+   "id": "ainu",
+   "name": "Ainu",
+   "group": "east_asian",
+   "religion": "animist",
+   "color": "#d36470"
+  },
+  {
+   "id": "tibetan",
+   "name": "Tibetan",
+   "group": "east_asian",
+   "religion": "vajrayana",
+   "color": "#dd888e"
+  },
+  {
+   "id": "zhuang",
+   "name": "Zhuang",
+   "group": "east_asian",
+   "religion": "animist",
+   "color": "#e8555b"
+  },
+  {
+   "id": "hui",
+   "name": "Hui",
+   "group": "east_asian",
+   "religion": "sunni",
+   "color": "#f27b7b"
+  },
+  {
+   "id": "burmese",
+   "name": "Burmese",
+   "group": "southeast_asian",
+   "religion": "theravada",
+   "color": "#5b8c6b"
+  },
+  {
+   "id": "shan",
+   "name": "Shan",
+   "group": "southeast_asian",
+   "religion": "theravada",
+   "color": "#469362"
+  },
+  {
+   "id": "mon",
+   "name": "Mon",
+   "group": "southeast_asian",
+   "religion": "theravada",
+   "color": "#2e9a58"
+  },
+  {
+   "id": "thai",
+   "name": "Thai",
+   "group": "southeast_asian",
+   "religion": "theravada",
+   "color": "#51a272"
+  },
+  {
+   "id": "lao",
+   "name": "Lao",
+   "group": "southeast_asian",
+   "religion": "theravada",
+   "color": "#37a969"
+  },
+  {
+   "id": "khmer",
+   "name": "Khmer",
+   "group": "southeast_asian",
+   "religion": "theravada",
+   "color": "#5cb084"
+  },
+  {
+   "id": "vietnamese",
+   "name": "Vietnamese",
+   "group": "southeast_asian",
+   "religion": "mahayana",
+   "color": "#40b77b"
+  },
+  {
+   "id": "malay",
+   "name": "Malay",
+   "group": "southeast_asian",
+   "religion": "sunni",
+   "color": "#69bf95"
+  },
+  {
+   "id": "javanese",
+   "name": "Javanese",
+   "group": "southeast_asian",
+   "religion": "sunni",
+   "color": "#4ac68e"
+  },
+  {
+   "id": "bugis",
+   "name": "Bugis",
+   "group": "southeast_asian",
+   "religion": "sunni",
+   "color": "#76cda8"
+  },
+  {
+   "id": "dayak",
+   "name": "Dayak",
+   "group": "southeast_asian",
+   "religion": "animist",
+   "color": "#55d5a1"
+  },
+  {
+   "id": "filipino",
+   "name": "Filipino",
+   "group": "southeast_asian",
+   "religion": "catholic",
+   "color": "#84dcbb"
+  },
+  {
+   "id": "moro",
+   "name": "Moro",
+   "group": "southeast_asian",
+   "religion": "sunni",
+   "color": "#60e3b5"
+  },
+  {
+   "id": "papuan",
+   "name": "Papuan",
+   "group": "southeast_asian",
+   "religion": "animist",
+   "color": "#92eace"
+  },
+  {
+   "id": "balinese",
+   "name": "Balinese",
+   "group": "southeast_asian",
+   "religion": "hindu",
+   "color": "#6df2ca"
+  },
+  {
+   "id": "wolof",
+   "name": "Wolof",
+   "group": "west_african",
+   "religion": "sunni",
+   "color": "#738c5b"
+  },
+  {
+   "id": "mande",
+   "name": "Mande",
+   "group": "west_african",
+   "religion": "sunni",
+   "color": "#6a9444"
+  },
+  {
+   "id": "fulani",
+   "name": "Fulani",
+   "group": "west_african",
+   "religion": "sunni",
+   "color": "#7d9b65"
+  },
+  {
+   "id": "mossi",
+   "name": "Mossi",
+   "group": "west_african",
+   "religion": "animist",
+   "color": "#70a34b"
+  },
+  {
+   "id": "akan",
+   "name": "Akan",
+   "group": "west_african",
+   "religion": "animist",
+   "color": "#86ab6f"
+  },
+  {
+   "id": "fon",
+   "name": "Fon",
+   "group": "west_african",
+   "religion": "animist",
+   "color": "#75b352"
+  },
+  {
+   "id": "yoruba",
+   "name": "Yoruba",
+   "group": "west_african",
+   "religion": "animist",
+   "color": "#8fbb79"
+  },
+  {
+   "id": "edo",
+   "name": "Edo",
+   "group": "west_african",
+   "religion": "animist",
+   "color": "#7ac35a"
+  },
+  {
+   "id": "igbo",
+   "name": "Igbo",
+   "group": "west_african",
+   "religion": "animist",
+   "color": "#97cb83"
+  },
+  {
+   "id": "hausa",
+   "name": "Hausa",
+   "group": "west_african",
+   "religion": "sunni",
+   "color": "#7dd261"
+  },
+  {
+   "id": "kanuri",
+   "name": "Kanuri",
+   "group": "west_african",
+   "religion": "sunni",
+   "color": "#9fda8e"
+  },
+  {
+   "id": "songhai",
+   "name": "Songhai",
+   "group": "west_african",
+   "religion": "sunni",
+   "color": "#80e268"
+  },
+  {
+   "id": "kru",
+   "name": "Kru",
+   "group": "west_african",
+   "religion": "animist",
+   "color": "#a6ea98"
+  },
+  {
+   "id": "sara",
+   "name": "Sara",
+   "group": "west_african",
+   "religion": "animist",
+   "color": "#82f26f"
+  },
+  {
+   "id": "kongo",
+   "name": "Kongo",
+   "group": "central_african",
+   "religion": "catholic",
+   "color": "#5b8c89"
+  },
+  {
+   "id": "mbundu",
+   "name": "Mbundu",
+   "group": "central_african",
+   "religion": "animist",
+   "color": "#5d9fa0"
+  },
+  {
+   "id": "luba",
+   "name": "Luba",
+   "group": "central_african",
+   "religion": "animist",
+   "color": "#5cadb5"
+  },
+  {
+   "id": "bantu_forest",
+   "name": "Mongo",
+   "group": "central_african",
+   "religion": "animist",
+   "color": "#58b7c9"
+  },
+  {
+   "id": "fang",
+   "name": "Fang",
+   "group": "central_african",
+   "religion": "animist",
+   "color": "#52bddd"
+  },
+  {
+   "id": "ovimbundu",
+   "name": "Ovimbundu",
+   "group": "central_african",
+   "religion": "animist",
+   "color": "#48bff2"
+  },
+  {
+   "id": "amhara",
+   "name": "Amhara",
+   "group": "east_african",
+   "religion": "miaphysite",
+   "color": "#8c7e5b"
+  },
+  {
+   "id": "tigray",
+   "name": "Tigrayan",
+   "group": "east_african",
+   "religion": "miaphysite",
+   "color": "#978039"
+  },
+  {
+   "id": "oromo",
+   "name": "Oromo",
+   "group": "east_african",
+   "religion": "animist",
+   "color": "#a29250"
+  },
+  {
+   "id": "somali",
+   "name": "Somali",
+   "group": "east_african",
+   "religion": "sunni",
+   "color": "#aea36a"
+  },
+  {
+   "id": "afar",
+   "name": "Afar",
+   "group": "east_african",
+   "religion": "sunni",
+   "color": "#b9aa3e"
+  },
+  {
+   "id": "swahili",
+   "name": "Swahili",
+   "group": "east_african",
+   "religion": "sunni",
+   "color": "#c4bc59"
+  },
+  {
+   "id": "nilotic",
+   "name": "Nilotic",
+   "group": "east_african",
+   "religion": "animist",
+   "color": "#d0cc77"
+  },
+  {
+   "id": "nubian",
+   "name": "Nubian",
+   "group": "east_african",
+   "religion": "sunni",
+   "color": "#dbdb41"
+  },
+  {
+   "id": "fur",
+   "name": "Fur",
+   "group": "east_african",
+   "religion": "sunni",
+   "color": "#e1e660"
+  },
+  {
+   "id": "baganda",
+   "name": "Ganda",
+   "group": "east_african",
+   "religion": "animist",
+   "color": "#e9f281"
+  },
+  {
+   "id": "nguni",
+   "name": "Nguni",
+   "group": "southern_african",
+   "religion": "animist",
+   "color": "#8b8c5b"
+  },
+  {
+   "id": "sotho",
+   "name": "Sotho",
+   "group": "southern_african",
+   "religion": "animist",
+   "color": "#9aa05d"
+  },
+  {
+   "id": "shona",
+   "name": "Shona",
+   "group": "southern_african",
+   "religion": "animist",
+   "color": "#a6b55c"
+  },
+  {
+   "id": "khoisan",
+   "name": "Khoisan",
+   "group": "southern_african",
+   "religion": "animist",
+   "color": "#aec958"
+  },
+  {
+   "id": "malagasy",
+   "name": "Malagasy",
+   "group": "southern_african",
+   "religion": "animist",
+   "color": "#b2dd52"
+  },
+  {
+   "id": "makua",
+   "name": "Makua",
+   "group": "southern_african",
+   "religion": "animist",
+   "color": "#b1f248"
+  },
+  {
+   "id": "iroquoian",
+   "name": "Haudenosaunee",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#8c665b"
+  },
+  {
+   "id": "algonquian",
+   "name": "Anishinaabe",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#925c49"
+  },
+  {
+   "id": "shawnee",
+   "name": "Shawnee",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#985237"
+  },
+  {
+   "id": "cree",
+   "name": "Cree",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#9e705d"
+  },
+  {
+   "id": "cherokee",
+   "name": "Cherokee",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#a46648"
+  },
+  {
+   "id": "muskogean",
+   "name": "Muskogee",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#aa5c33"
+  },
+  {
+   "id": "choctaw",
+   "name": "Choctaw",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#b07b5c"
+  },
+  {
+   "id": "siouan",
+   "name": "Lakota",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#b67145"
+  },
+  {
+   "id": "comanche",
+   "name": "Comanche",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#bc9072"
+  },
+  {
+   "id": "apache",
+   "name": "Apache",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#c2875a"
+  },
+  {
+   "id": "pueblo",
+   "name": "Pueblo",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#c87d40"
+  },
+  {
+   "id": "caddo",
+   "name": "Caddo",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#ce9d70"
+  },
+  {
+   "id": "salish",
+   "name": "Salish",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#d49455"
+  },
+  {
+   "id": "athabaskan",
+   "name": "Dene",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#dab389"
+  },
+  {
+   "id": "inuit",
+   "name": "Inuit",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#e0aa6c"
+  },
+  {
+   "id": "californian",
+   "name": "Californian",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#e6a34e"
+  },
+  {
+   "id": "shoshone",
+   "name": "Shoshone",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#ecc186"
+  },
+  {
+   "id": "tlingit",
+   "name": "Tlingit",
+   "group": "north_american",
+   "religion": "native",
+   "color": "#f2ba66"
+  },
+  {
+   "id": "nahua",
+   "name": "Nahua",
+   "group": "meso_american",
+   "religion": "catholic",
+   "color": "#8c725b"
+  },
+  {
+   "id": "maya",
+   "name": "Maya",
+   "group": "meso_american",
+   "religion": "catholic",
+   "color": "#a0825d"
+  },
+  {
+   "id": "zapotec",
+   "name": "Zapotec",
+   "group": "meso_american",
+   "religion": "catholic",
+   "color": "#b5935c"
+  },
+  {
+   "id": "chichimec",
+   "name": "Chichimec",
+   "group": "meso_american",
+   "religion": "native",
+   "color": "#c9a758"
+  },
+  {
+   "id": "miskito",
+   "name": "Miskito",
+   "group": "meso_american",
+   "religion": "native",
+   "color": "#ddbd52"
+  },
+  {
+   "id": "afro_caribbean",
+   "name": "Afro-Caribbean",
+   "group": "meso_american",
+   "religion": "catholic",
+   "color": "#f2d748"
+  },
+  {
+   "id": "quechua",
+   "name": "Quechua",
+   "group": "south_american",
+   "religion": "catholic",
+   "color": "#858c5b"
+  },
+  {
+   "id": "aymara",
+   "name": "Aymara",
+   "group": "south_american",
+   "religion": "catholic",
+   "color": "#869934"
+  },
+  {
+   "id": "guarani",
+   "name": "Guarani",
+   "group": "south_american",
+   "religion": "catholic",
+   "color": "#90a547"
+  },
+  {
+   "id": "tupi",
+   "name": "Tupi",
+   "group": "south_american",
+   "religion": "native",
+   "color": "#9ab25c"
+  },
+  {
+   "id": "amazonian",
+   "name": "Amazonian",
+   "group": "south_american",
+   "religion": "native",
+   "color": "#a7bf73"
+  },
+  {
+   "id": "mapuche",
+   "name": "Mapuche",
+   "group": "south_american",
+   "religion": "native",
+   "color": "#97cc3d"
+  },
+  {
+   "id": "patagonian",
+   "name": "Tehuelche",
+   "group": "south_american",
+   "religion": "native",
+   "color": "#a2d853"
+  },
+  {
+   "id": "chaco",
+   "name": "Chaco",
+   "group": "south_american",
+   "religion": "native",
+   "color": "#aee56d"
+  },
+  {
+   "id": "muisca",
+   "name": "Muisca",
+   "group": "south_american",
+   "religion": "catholic",
+   "color": "#bdf288"
+  },
+  {
+   "id": "aboriginal",
+   "name": "Aboriginal",
+   "group": "oceanian",
+   "religion": "animist",
+   "color": "#5b7d8c"
+  },
+  {
+   "id": "maori",
+   "name": "Maori",
+   "group": "oceanian",
+   "religion": "animist",
+   "color": "#4e83a5"
+  },
+  {
+   "id": "polynesian",
+   "name": "Polynesian",
+   "group": "oceanian",
+   "religion": "animist",
+   "color": "#397ebf"
+  },
+  {
+   "id": "melanesian",
+   "name": "Melanesian",
+   "group": "oceanian",
+   "religion": "animist",
+   "color": "#79a2d8"
+  },
+  {
+   "id": "micronesian",
+   "name": "Micronesian",
+   "group": "oceanian",
+   "religion": "animist",
+   "color": "#5d90f2"
+  }
+ ]
+}

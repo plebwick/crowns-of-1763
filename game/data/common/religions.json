@@ -1,0 +1,112 @@
+{
+ "religions": [
+  {
+   "id": "catholic",
+   "name": "Catholic",
+   "group": "christian",
+   "color": "#e8d27a"
+  },
+  {
+   "id": "protestant",
+   "name": "Lutheran",
+   "group": "christian",
+   "color": "#4f7fc9"
+  },
+  {
+   "id": "reformed",
+   "name": "Reformed",
+   "group": "christian",
+   "color": "#7a5fb8"
+  },
+  {
+   "id": "anglican",
+   "name": "Anglican",
+   "group": "christian",
+   "color": "#c4526a"
+  },
+  {
+   "id": "orthodox",
+   "name": "Orthodox",
+   "group": "christian",
+   "color": "#d98c3f"
+  },
+  {
+   "id": "miaphysite",
+   "name": "Miaphysite",
+   "group": "christian",
+   "color": "#b06a3a"
+  },
+  {
+   "id": "sunni",
+   "name": "Sunni",
+   "group": "muslim",
+   "color": "#3f9a4f"
+  },
+  {
+   "id": "shia",
+   "name": "Shia",
+   "group": "muslim",
+   "color": "#2f6e5a"
+  },
+  {
+   "id": "ibadi",
+   "name": "Ibadi",
+   "group": "muslim",
+   "color": "#7fb06a"
+  },
+  {
+   "id": "hindu",
+   "name": "Hindu",
+   "group": "dharmic",
+   "color": "#e0733a"
+  },
+  {
+   "id": "sikh",
+   "name": "Sikh",
+   "group": "dharmic",
+   "color": "#d9a33a"
+  },
+  {
+   "id": "theravada",
+   "name": "Theravada Buddhist",
+   "group": "eastern",
+   "color": "#e0b85a"
+  },
+  {
+   "id": "mahayana",
+   "name": "Mahayana Buddhist",
+   "group": "eastern",
+   "color": "#c7a06a"
+  },
+  {
+   "id": "vajrayana",
+   "name": "Vajrayana Buddhist",
+   "group": "eastern",
+   "color": "#b5634a"
+  },
+  {
+   "id": "confucian",
+   "name": "Confucian",
+   "group": "eastern",
+   "color": "#9e3a3a"
+  },
+  {
+   "id": "shinto",
+   "name": "Shinto",
+   "group": "eastern",
+   "color": "#d9637a"
+  },
+  {
+   "id": "animist",
+   "name": "Animist",
+   "group": "folk",
+   "color": "#8a7a5a"
+  },
+  {
+   "id": "native",
+   "name": "Native Faith",
+   "group": "folk",
+   "color": "#a08a6a"
+  }
+ ]
+}

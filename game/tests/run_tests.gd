@@ -22,6 +22,8 @@ func _initialize() -> void:
 		test_world(world)
 		test_picking(world)
 		test_ownership(world)
+		test_province_data(world)
+		test_economy(world)
 		test_simulation(world)
 	print("%d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures else 0)
@@ -123,3 +125,79 @@ func test_simulation(w: World) -> void:
 	check((sim2.get_system(&"realm_stats") as RealmStatsSystem).history[0].size() == stats.history[0].size(),
 		"system state round-trips through JSON")
 	print("10 simulated years took %d ms" % ms)
+
+
+func test_province_data(w: World) -> void:
+	check(w.terrains.size() >= 8 and w.cultures.size() > 100 and w.religions.size() >= 15, "definitions loaded")
+	var fra := w.country_by_tag("FRA")
+	var gbr := w.country_by_tag("GBR")
+	var tur := w.country_by_tag("TUR")
+	var qng := w.country_by_tag("QNG")
+	check(w.cultures[fra.culture].id == "french", "France is French (%s)" % w.cultures[fra.culture].id)
+	check(w.religions[fra.religion].id == "catholic", "France is Catholic")
+	check(w.religions[gbr.religion].id == "anglican", "Britain is Anglican")
+	check(w.religions[tur.religion].id == "sunni", "Ottomans are Sunni")
+	check(w.religions[qng.religion].id == "confucian", "Qing are Confucian")
+	var paris := w.get_province(fra.capital)
+	check(paris.development >= 20, "Paris is highly developed (%d)" % paris.development)
+	var total_pop := 0.0
+	var max_dev := 0
+	for i in range(1, w.provinces.size()):
+		total_pop += w.provinces[i].population
+		max_dev = maxi(max_dev, w.provinces[i].development)
+	check(total_pop > 600000.0 and total_pop < 1000000.0, "world population plausible (%.0f thousand)" % total_pop)
+	check(max_dev <= 45, "development capped")
+
+
+func test_economy(w: World) -> void:
+	var sim := Simulation.create_default(w)
+	var eco := sim.get_system(&"economy") as EconomySystem
+	check(eco != null, "economy registered")
+	var fra := w.country_by_tag("FRA").index
+	var gbr := w.country_by_tag("GBR").index
+	check(eco.monthly_income(fra) > 10.0, "France has a real income (%.1f)" % eco.monthly_income(fra))
+	check(eco.debt[gbr] > 0.0, "Britain starts in debt after the war")
+	for c in w.countries:
+		if c.exists() and EconomySystem.income_of(eco.ledgers[c.index]) <= 0.0:
+			check(false, "%s has income" % c.tag)
+			break
+	# loans
+	var t0 := eco.treasury[fra]
+	var d0 := eco.debt[fra]
+	check(eco.take_loan(fra), "can borrow")
+	check(is_equal_approx(eco.treasury[fra] - t0, eco.debt[fra] - d0), "loan adds equally to treasury and debt")
+	check(eco.repay_loan(fra), "can repay")
+	# development investment
+	var pid := w.country_by_tag("FRA").provinces[0]
+	var dev0 := w.provinces[pid].development
+	eco.treasury[fra] = 100000.0
+	var cost := eco.develop_cost(pid)
+	check(eco.develop(fra, pid), "can develop own province")
+	check(w.provinces[pid].development == dev0 + 1, "development rises")
+	check(is_equal_approx(eco.treasury[fra], 100000.0 - cost), "development is paid for")
+	check(not eco.develop(gbr, pid), "cannot develop a foreign province")
+	w.provinces[pid].development = dev0
+	# tax level changes income
+	var inc_normal := eco.monthly_income(fra)
+	eco.set_tax_level(fra, EconomySystem.TAX_HIGH)
+	check(eco.monthly_income(fra) > inc_normal, "high taxes raise income")
+	eco.set_tax_level(fra, EconomySystem.TAX_NORMAL)
+	# a month of ticks moves the treasury by the balance
+	var bal := eco.monthly_balance(gbr)
+	var tr := eco.treasury[gbr]
+	eco.on_month(w.date)
+	if tr + bal >= 0.0:
+		check(absf(eco.treasury[gbr] - (tr + bal)) < 0.5, "month applies the balance")
+	# bankruptcy path never leaves negative treasury
+	var spa := w.country_by_tag("SPA").index
+	eco.treasury[spa] = -1.0e9
+	eco.on_month(w.date)
+	check(eco.treasury[spa] >= 0.0, "deficits are covered by loans or bankruptcy")
+	# save round-trip
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(eco.save_state()))
+	var eco2 := EconomySystem.new()
+	eco2.setup(w)
+	eco2.load_state(saved)
+	check(absf(eco2.treasury[gbr] - eco.treasury[gbr]) < 0.01 and absf(eco2.debt[gbr] - eco.debt[gbr]) < 0.01,
+		"economy state round-trips")
+	DataLoader.apply_scenario(w, w.scenario_path)

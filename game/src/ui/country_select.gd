@@ -125,9 +125,15 @@ func _select(country_index: int, focus_map: bool) -> void:
 	_swatch.color = c.color
 	_name.text = c.name
 	var cap := world.get_province(c.capital)
-	_details.text = "Government: %s\nCapital: %s\nProvinces: %d\nLand area: %s km²" % [
-		c.government_label(), cap.name if cap else "—", c.provinces.size(),
-		UiTheme.format_number(c.total_area_km2)]
+	var eco := Game.economy()
+	var pop := 0.0
+	for pid in c.provinces:
+		pop += world.provinces[pid].population
+	_details.text = "Government: %s\nCapital: %s\nCulture: %s\nReligion: %s\nProvinces: %d · Development: %d\nPopulation: %.1f million\nMonthly income: %s %.1f · Treasury: %s %d · Debt: %s %d" % [
+		c.government_label(), cap.name if cap else "—", world.cultures[c.culture].name,
+		world.religions[c.religion].name, c.provinces.size(), c.total_development(world), pop / 1000.0,
+		eco.symbol, eco.monthly_income(c.index), eco.symbol, int(eco.treasury[c.index]),
+		eco.symbol, int(eco.debt[c.index])]
 	_play.disabled = false
 	_play.text = "Play as %s" % c.name
 	Events.country_highlighted.emit(country_index)

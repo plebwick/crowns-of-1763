@@ -1,10 +1,13 @@
 class_name TopBar
 extends PanelContainer
-## Player nation on the left, date and speed controls on the right.
+## Player nation and treasury on the left, date and speed controls on the right.
+
+signal treasury_pressed
 
 var _swatch: ColorRect
 var _country: Label
 var _stats: Label
+var _treasury: Button
 var _date: Label
 var _pause: Button
 var _speed_pips: Array[ColorRect] = []
@@ -22,6 +25,12 @@ func _ready() -> void:
 	row.add_child(_country)
 	_stats = UiTheme.dim_label("", 14)
 	row.add_child(_stats)
+	_treasury = Button.new()
+	_treasury.flat = true
+	_treasury.focus_mode = Control.FOCUS_NONE
+	_treasury.add_theme_font_size_override("font_size", 17)
+	_treasury.pressed.connect(func() -> void: treasury_pressed.emit())
+	row.add_child(_treasury)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -57,6 +66,7 @@ func _ready() -> void:
 	Events.player_changed.connect(func(_i: int) -> void: refresh())
 	Events.month_passed.connect(func(_d: GameDate) -> void: refresh())
 	Events.province_owner_changed.connect(func(_p: int, _o: int, _n: int) -> void: refresh())
+	Events.treasury_changed.connect(func(ci: int) -> void: if ci == Game.player: refresh())
 	_on_speed(Clock.speed, Clock.paused)
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE)
 
@@ -70,9 +80,15 @@ func refresh() -> void:
 	if c:
 		_swatch.color = c.color
 		_country.text = c.name
-		_stats.text = "%d provinces · %s km² · %s" % [c.provinces.size(),
-			UiTheme.format_number(c.total_area_km2), c.government_label()]
+		_stats.text = "%d provinces · development %d" % [c.provinces.size(), c.total_development(w)]
+		var eco := Game.economy()
+		var bal := eco.monthly_balance(c.index)
+		_treasury.text = "%s %s  (%+.1f)" % [eco.symbol, UiTheme.format_number(int(eco.treasury[c.index])), bal]
+		_treasury.add_theme_color_override("font_color", Color("#8fd16a") if bal >= 0 else Color("#e57a5a"))
+		_treasury.tooltip_text = _ledger_tooltip(eco, c.index)
+		_treasury.show()
 	else:
+		_treasury.hide()
 		_swatch.color = Color(0.4, 0.4, 0.4)
 		_country.text = "Observer"
 		_stats.text = ""
@@ -94,3 +110,16 @@ func _small_button(text: String, tip: String, cb: Callable) -> Button:
 	b.custom_minimum_size = Vector2(34, 0)
 	b.pressed.connect(cb)
 	return b
+
+
+func _ledger_tooltip(eco: EconomySystem, ci: int) -> String:
+	var l: Dictionary = eco.ledgers[ci]
+	var lines := ["Monthly income %.2f" % EconomySystem.income_of(l)]
+	for k in EconomySystem.INCOME_LINES:
+		lines.append("   %s  %.2f" % [EconomySystem.LINE_LABELS[k], l.get(k, 0.0)])
+	lines.append("Monthly expenses %.2f" % EconomySystem.expenses_of(l))
+	for k in EconomySystem.EXPENSE_LINES:
+		lines.append("   %s  %.2f" % [EconomySystem.LINE_LABELS[k], l.get(k, 0.0)])
+	lines.append("Debt %s %d" % [eco.symbol, int(eco.debt[ci])])
+	lines.append("Click for the full ledger.")
+	return "\n".join(lines)

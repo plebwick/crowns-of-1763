@@ -8,13 +8,20 @@
 - [x] Quicksave / load
 - [x] Headless tests
 
+## v0.2
+- [x] Province data: terrain, culture, religion, population, development
+- [x] Map modes: terrain, development, culture, religion; relief shading on every mode
+- [x] Economy: tax, production and trade income from development; court, army, navy and
+      interest expenses; treasury, tax level, maintenance sliders, loans, bankruptcy
+- [x] Develop provinces with money; slow natural growth; simple AI investment
+
 ## Next
-- [ ] Province data: terrain, culture, religion, development (new data files + map modes)
-- [ ] Economy system: taxes, production, trade income, treasury in the top bar
+- [ ] Trade nodes and goods (replace the flat trade income)
+- [ ] Buildings, and real armies/navies replacing the maintenance placeholders
+- [ ] Culture acceptance and religious tolerance as player choices
 - [ ] Diplomacy: relations, alliances, subjects (Hanover in union with Britain, Courland under Poland)
 - [ ] Military: armies, movement over province adjacency, battles, sieges (Province.controller)
 - [ ] Sea zones and navies
 - [ ] Events and decisions as data (colonial unrest, revolutions) with emergent triggers
 - [ ] AI for other nations
 - [ ] Better province names and finer German/Italian/Indian borders
-- [ ] Desktop builds (Windows, macOS, Linux)

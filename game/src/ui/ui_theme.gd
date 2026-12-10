@@ -81,12 +81,14 @@ static func build() -> Theme:
 ## Wraps a panel so it stays pinned to a screen corner at its minimum size,
 ## re-fitting automatically when its content changes.
 static func dock(panel: Control, h_align: BoxContainer.AlignmentMode,
-		v_align: BoxContainer.AlignmentMode, margin := 16) -> Control:
+		v_align: BoxContainer.AlignmentMode, margin := 16, top_margin := -1) -> Control:
 	var m := MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right", "top", "bottom"]:
 		m.add_theme_constant_override("margin_" + side, margin)
+	if top_margin >= 0:
+		m.add_theme_constant_override("margin_top", top_margin)
 	var v := VBoxContainer.new()
 	v.alignment = v_align
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -40,6 +40,23 @@ func run() -> void:
 	_view(Vector2(5900, 1150), 0.5)
 	await _wait(5)
 	await _shot("06_provinces_asia")
+	var shots := [
+		[MapModes.TERRAIN, Vector2(4300, 1000), 0.35, "07_terrain_europe"],
+		[MapModes.DEVELOPMENT, Vector2(4096, 1500), 0.12, "08_development_world"],
+		[MapModes.CULTURE, Vector2(4300, 950), 0.4, "09_culture_europe"],
+		[MapModes.RELIGION, Vector2(4096, 1500), 0.12, "10_religion_world"],
+	]
+	for s in shots:
+		Events.mapmode_changed.emit(s[0])
+		_view(s[1], s[2])
+		await _wait(5)
+		await _shot(s[3])
+	Events.mapmode_changed.emit(MapModes.POLITICAL)
+	_view(Vector2(4180, 860), 1.2)
+	Events.province_selected.emit(Game.world.country_by_tag("GBR").capital)
+	main.economy_panel.visible = true
+	await _wait(5)
+	await _shot("11_economy_panel")
 	print("tour date: ", Game.world.date.to_display())
 	get_tree().quit()
 

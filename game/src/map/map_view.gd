@@ -27,6 +27,7 @@ func build(w: World) -> void:
 	world = w
 	var id_tex := ImageTexture.create_from_image(world.id_image)
 	var water_tex := ImageTexture.create_from_image(world.water_image)
+	var relief_tex := ImageTexture.create_from_image(world.relief_image)
 	var rows := int(ceil(float(world.provinces.size()) / LUT_WIDTH))
 	_color_img = Image.create(LUT_WIDTH, rows, false, Image.FORMAT_RGBA8)
 	_owner_img = Image.create(LUT_WIDTH, rows, false, Image.FORMAT_RG8)
@@ -37,6 +38,7 @@ func build(w: World) -> void:
 	_material.shader = SHADER
 	_material.set_shader_parameter("id_map", id_tex)
 	_material.set_shader_parameter("water_map", water_tex)
+	_material.set_shader_parameter("relief_map", relief_tex)
 	_material.set_shader_parameter("color_lut", _color_tex)
 	_material.set_shader_parameter("owner_lut", _owner_tex)
 	_material.set_shader_parameter("lut_width", LUT_WIDTH)
@@ -66,6 +68,8 @@ func build(w: World) -> void:
 		Events.province_selected.connect(_on_selected)
 		Events.country_highlighted.connect(_on_country_highlighted)
 		Events.world_loaded.connect(refresh_all)
+		Events.province_changed.connect(func(id: int) -> void:
+			if mode in MapModes.DYNAMIC: refresh_province(id))
 
 
 func map_size() -> Vector2:

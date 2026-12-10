@@ -34,3 +34,23 @@ revisit. Search `GUESS` in `tools/mapgen/rules_1763.py` for the code.
 
 Natural Earth has only state-level detail for some countries (Germany, US, India, China), so
 provinces there are larger than in Europe's France or Italy.
+
+## Province data (v0.2), all estimates
+- **Population** uses rough 1760s country totals (e.g. France ~25M, Britain and Ireland ~10M,
+  Qing ~200M, Mughal lands ~150M), spread over provinces by terrain, plus large cities
+  (London, Paris, Naples, Constantinople, Beijing, Edo, Delhi...). World total ~800M, close to
+  common estimates for 1760. Individual provinces can be well off.
+- **Culture** follows modern country and region boundaries with 1763 corrections: French
+  Quebec and Louisiana, Dutch and German pockets in the colonies are not modelled; native
+  cultures in unsettled North America; Wales, Scotland, Ireland, Brittany, Catalonia and
+  others are their own cultures.
+- **Religion** follows culture by default (Anglican English, Reformed Scots, Dutch and Swiss,
+  Catholic Irish, Lutheran north Germans, Orthodox Russians and Balkans, Shia Persians, Sunni
+  Turks) with regional overrides, and "Animist" stands in for local traditional beliefs where no
+  organised religion dominated (Siberia, inner Africa, Australia, the American interior).
+  Mixed regions (Swiss cantons, Dutch Catholics, Indian Muslims outside the Mughal heartland)
+  are simplified to one religion per province.
+- **Starting finances** (`scenarios/1763/economy.json`): the Seven Years' War belligerents start
+  in debt (Britain heaviest, then France, Saxony, Austria, Sweden), Prussia starts debt-free with
+  savings, and the Dutch, Venetian and Genoese republics start rich. Other countries start with
+  six months of income and no debt.

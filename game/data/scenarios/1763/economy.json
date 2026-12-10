@@ -1,0 +1,17 @@
+{
+ "_comment": "Starting finances in 1763, in months of each country's income. The Seven Years' War left the belligerents deep in debt. Countries not listed start with the default treasury from common/economy.json and no debt.",
+ "countries": {
+  "GBR": {"treasury_months": 3, "debt_months": 90},
+  "FRA": {"treasury_months": 1, "debt_months": 80},
+  "PRU": {"treasury_months": 8, "debt_months": 0},
+  "HAB": {"treasury_months": 2, "debt_months": 60},
+  "RUS": {"treasury_months": 3, "debt_months": 20},
+  "SPA": {"treasury_months": 4, "debt_months": 25},
+  "POR": {"treasury_months": 3, "debt_months": 15},
+  "SWE": {"treasury_months": 2, "debt_months": 40},
+  "SAX": {"treasury_months": 1, "debt_months": 70},
+  "NED": {"treasury_months": 18, "debt_months": 40},
+  "VEN": {"treasury_months": 10, "debt_months": 0},
+  "GEN": {"treasury_months": 12, "debt_months": 0}
+ }
+}

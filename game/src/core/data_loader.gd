@@ -9,6 +9,9 @@ extends RefCounted
 
 const MAP_DIR := "res://data/map/"
 const COUNTRIES_FILE := "res://data/common/countries.json"
+const TERRAIN_FILE := "res://data/common/terrain.json"
+const CULTURES_FILE := "res://data/common/cultures.json"
+const RELIGIONS_FILE := "res://data/common/religions.json"
 const DEFAULT_SCENARIO := "res://data/scenarios/1763/setup.json"
 
 
@@ -38,6 +41,7 @@ static func read_png(path: String) -> Image:
 static func load_world(scenario_path: String = DEFAULT_SCENARIO) -> World:
 	var t0 := Time.get_ticks_msec()
 	var world := World.new()
+	_load_definitions(world)
 	if not _load_map(world):
 		return null
 	_load_countries(world)
@@ -69,6 +73,7 @@ static func _load_map(world: World) -> bool:
 		p.bbox = Rect2i(int(b[0]), int(b[1]), int(b[2]) - int(b[0]), int(b[3]) - int(b[1]))
 		p.coastal = d["coastal"]
 		p.neighbors = PackedInt32Array(d["neighbors"])
+		p.terrain = maxi(0, world.def_index("terrain", d.get("terrain", "plains")))
 		assert(p.id == world.provinces.size(), "province ids must be contiguous from 1")
 		world.provinces.append(p)
 		world.key_to_id[p.key] = p.id
@@ -83,7 +88,28 @@ static func _load_map(world: World) -> bool:
 	world.id_image = img
 	world.id_bytes = img.get_data()
 	world.water_image = read_png(MAP_DIR + "water.png")
+	world.relief_image = read_png(MAP_DIR + "relief.png")
 	return true
+
+
+static func _load_definitions(world: World) -> void:
+	for spec in [["terrain", TERRAIN_FILE, "terrain", world.terrains],
+			["culture", CULTURES_FILE, "cultures", world.cultures],
+			["religion", RELIGIONS_FILE, "religions", world.religions]]:
+		var data: Variant = read_json(spec[1])
+		if data == null:
+			continue
+		for d: Dictionary in data[spec[2]]:
+			var g := GameDef.new()
+			g.id = d["id"]
+			g.name = d["name"]
+			g.color = Color.html(d["color"])
+			g.group = d.get("group", "")
+			g.data = d
+			world.register_def(spec[0], spec[3], g)
+	var cul: Variant = read_json(CULTURES_FILE)
+	if cul:
+		world.culture_groups = cul.get("groups", {})
 
 
 static func _load_countries(world: World) -> void:
@@ -106,6 +132,7 @@ static func apply_scenario(world: World, scenario_path: String) -> bool:
 	var s: Variant = read_json(scenario_path)
 	if s == null:
 		return false
+	world.scenario_path = scenario_path
 	world.scenario_name = s.get("name", "")
 	world.scenario_description = s.get("description", "")
 	world.start_date = GameDate.parse(s["start_date"])
@@ -122,10 +149,37 @@ static func apply_scenario(world: World, scenario_path: String) -> bool:
 			continue
 		world.provinces[pid].owner = ci
 		world.provinces[pid].controller = ci
+	var pdata: Dictionary = s.get("provinces", {})
+	for key: String in pdata:
+		var pid: int = world.key_to_id.get(key, 0)
+		if pid == 0:
+			continue
+		apply_province_state(world, world.provinces[pid], pdata[key])
 	world.rebuild_country_index()
 	var capitals: Dictionary = s.get("capitals", {})
 	for c in world.countries:
 		c.capital = world.key_to_id.get(capitals.get(c.tag, ""), 0)
 		if c.capital == 0 and c.exists():
 			c.capital = c.provinces[0]
+		if c.capital:
+			c.culture = world.provinces[c.capital].culture
+			c.religion = world.provinces[c.capital].religion
 	return true
+
+
+## Applies {culture, religion, development, population} to a province.
+## Used for scenario files and save games alike.
+static func apply_province_state(world: World, p: Province, d: Dictionary) -> void:
+	if d.has("culture"):
+		p.culture = maxi(0, world.def_index("culture", d["culture"]))
+	if d.has("religion"):
+		p.religion = maxi(0, world.def_index("religion", d["religion"]))
+	if d.has("development"):
+		p.development = maxi(1, int(d["development"]))
+	if d.has("population"):
+		p.population = float(d["population"])
+
+
+static func province_state(world: World, p: Province) -> Dictionary:
+	return {"culture": world.cultures[p.culture].id, "religion": world.religions[p.religion].id,
+		"development": p.development, "population": snappedf(p.population, 0.1)}

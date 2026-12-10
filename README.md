@@ -25,9 +25,10 @@ The first import takes a few seconds while Godot scans the project.
 | Select a province | left click |
 | Pause / resume | Space |
 | Game speed | `+` / `-`, or the buttons in the top bar |
-| Map modes | F1 Political, F2 Provinces, F3 Coastal |
+| Map modes | F1 Political, F2 Terrain, F3 Development, F4 Culture, F5 Religion, F6 Provinces (or the buttons bottom right) |
+| Treasury / economy panel | T, or click the money in the top bar |
 | Jump to your capital | Home |
-| Quicksave | F5 (or from the Esc menu) |
+| Quicksave | F9 (or from the Esc menu) |
 | Menu | Esc |
 
 ## Layout

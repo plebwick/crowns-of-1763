@@ -5,6 +5,10 @@ extends RefCounted
 ## derived data (country province lists) and signals stay consistent.
 
 signal owner_changed(province_id: int, old_owner: int, new_owner: int)
+## A province's development, culture or other state changed.
+signal province_changed(province_id: int)
+signal treasury_changed(country_index: int)
+signal country_bankrupt(country_index: int)
 
 var map_width: int
 var map_height: int
@@ -13,17 +17,42 @@ var id_bytes: PackedByteArray
 ## The same data as an RG8 image, used to build the GPU texture.
 var id_image: Image
 var water_image: Image
+var relief_image: Image
 
 ## Index 0 is a null placeholder so provinces[id] works directly.
 var provinces: Array[Province] = [null]
 var countries: Array[Country] = []
 var tag_to_index := {}
+var terrains: Array[GameDef] = []
+var cultures: Array[GameDef] = []
+var religions: Array[GameDef] = []
+var culture_groups := {}   ## group id -> display name
+var _def_index := {}       ## "kind:id" -> index
 var key_to_id := {}
 
+var scenario_path := ""
 var scenario_name := ""
 var scenario_description := ""
 var start_date: GameDate
+## Country index controlled by the player (-1 when observing). Systems use it
+## to skip AI decisions for the player.
+var player := -1
 var date: GameDate
+
+
+func def_index(kind: String, id: String) -> int:
+	return _def_index.get(kind + ":" + id, -1)
+
+
+func register_def(kind: String, list: Array[GameDef], d: GameDef) -> void:
+	d.index = list.size()
+	list.append(d)
+	_def_index[kind + ":" + d.id] = d.index
+
+
+## True if a province of this culture counts as "accepted" by the country.
+func culture_accepted(country: Country, culture_index: int) -> bool:
+	return cultures[culture_index].group == cultures[country.culture].group
 
 
 func province_count() -> int:

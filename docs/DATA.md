@@ -7,6 +7,13 @@ All content is in `game/data`. JSON is UTF-8.
 | `map/provinces.png` | generated | province id per pixel: `id = R + G*256` (B is only for visual contrast) |
 | `map/provinces.json` | generated | per province: id, key, name, area_km2, pixel center, lat/lon, bbox, coastal, neighbors |
 | `map/water.png` | generated | distance-to-coast shading for the sea |
+| `map/relief.png` | generated | half-resolution hillshade drawn over the land in every map mode |
+| `common/terrain.json` | by hand | terrain types: colour, `production` multiplier, `development_cost` multiplier |
+| `common/cultures.json` | generated, then editable | culture groups and cultures (colour, default religion) |
+| `common/religions.json` | generated, then editable | religions and religion groups |
+| `common/economy.json` | by hand | every economy number: tax/production/trade rates, expenses, loans, development costs |
+| `scenarios/1763/setup.json` → `provinces` | generated, then editable | per province: culture, religion, population (thousands), development |
+| `scenarios/1763/economy.json` | by hand | starting treasury and debt per country, in months of income |
 | `common/countries.json` | by hand | tag, name, adjective, colour, government, `major`, capital hint |
 | `scenarios/1763/setup.json` | generated, then editable | start date, owners (`province key → tag`), capitals |
 
@@ -36,6 +43,23 @@ What the pipeline does:
    scenario.
 
 Options: `--width`, `--min-km2`, `--max-km2`, `--split-target-km2`.
+
+### Province data (terrain, culture, religion, development)
+
+```
+# also download into the same folder:
+#   https://naciscdn.org/naturalearth/50m/raster/SR_50M.zip          (shaded relief)
+#   https://naciscdn.org/naturalearth/50m/raster/NE1_50M_SR_W.zip    (land cover colours)
+python3 tools/mapgen/build_province_data.py --ne-dir ~/ne --out game
+```
+
+* **Terrain** comes from the relief raster's ruggedness (mountains, hills) and the land-cover
+  colour (desert, steppe, forest, jungle, tundra, glacier, plains) averaged per province.
+* **Culture and religion** come from rules in `tools/mapgen/province_data_1763.py`: a default per
+  modern country plus overrides by region name (Wales, Brittany, Quebec, Bohemia, Punjab...).
+* **Population** spreads rough 1760s country estimates over provinces weighted by terrain, with
+  big cities added on top. **Development** = `0.08 × population(thousands)^0.85`, clamped 1 to 45.
+  All of these numbers are estimates; see docs/HISTORICAL_NOTES.md.
 
 ## Changing who owns what
 

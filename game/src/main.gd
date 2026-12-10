@@ -14,6 +14,7 @@ var province_panel: ProvincePanel
 var mapmode_bar: MapmodeBar
 var pause_menu: PauseMenu
 var tooltip: HoverTooltip
+var economy_panel: EconomyPanel
 var _loading: Label
 
 
@@ -57,6 +58,9 @@ func _build() -> void:
 	province_panel = ProvincePanel.new()
 	province_panel.world = Game.world
 	root.add_child(UiTheme.dock(province_panel, BoxContainer.ALIGNMENT_BEGIN, BoxContainer.ALIGNMENT_END))
+	economy_panel = EconomyPanel.new()
+	root.add_child(UiTheme.dock(economy_panel, BoxContainer.ALIGNMENT_END, BoxContainer.ALIGNMENT_BEGIN, 16, 64))
+	top_bar.treasury_pressed.connect(func() -> void: economy_panel.visible = not economy_panel.visible)
 	mapmode_bar = MapmodeBar.new()
 	root.add_child(UiTheme.dock(mapmode_bar, BoxContainer.ALIGNMENT_END, BoxContainer.ALIGNMENT_END))
 	tooltip = HoverTooltip.new()
@@ -103,7 +107,7 @@ func _show_main_menu() -> void:
 	Game.set_state(Game.State.MAIN_MENU)
 	Events.province_selected.emit(0)
 	Events.country_highlighted.emit(-1)
-	for c: Control in [country_select, top_bar, province_panel, mapmode_bar, pause_menu]:
+	for c: Control in [country_select, top_bar, province_panel, mapmode_bar, pause_menu, economy_panel]:
 		c.hide()
 	main_menu.show()
 
@@ -181,8 +185,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				else:
 					pause_menu.visible = not pause_menu.visible
 					Clock.set_paused(true)
-			KEY_F5:
+			KEY_F9:
 				_on_save()
+			KEY_T:
+				if not camera._text_input_focused():
+					economy_panel.visible = not economy_panel.visible
 			KEY_HOME:
 				var c := Game.player_country()
 				if c and c.capital:

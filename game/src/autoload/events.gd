@@ -23,3 +23,6 @@ signal speed_changed(speed: int, paused: bool)
 
 # State changes
 signal province_owner_changed(province_id: int, old_owner: int, new_owner: int)
+signal province_changed(province_id: int)
+signal treasury_changed(country_index: int)
+signal country_bankrupt(country_index: int)

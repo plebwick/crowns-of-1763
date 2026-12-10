@@ -12,9 +12,9 @@ static func create_default(w: World) -> Simulation:
 	var sim := Simulation.new()
 	sim.world = w
 	# Add future systems here, in tick order:
-	#   sim.add(EconomySystem.new())
 	#   sim.add(DiplomacySystem.new())
 	#   sim.add(MilitarySystem.new())
+	sim.add(EconomySystem.new())
 	sim.add(RealmStatsSystem.new())
 	return sim
 

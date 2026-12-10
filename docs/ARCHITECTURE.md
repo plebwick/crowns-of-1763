@@ -62,7 +62,15 @@ Per-province or per-country state lives in packed arrays indexed by id/index: co
 to iterate. `RealmStatsSystem` is a working example. Save games store each system's
 `save_state()` under its id.
 
-Performance today: 10 game years of ticks take ~5 ms (headless test). Speed 5 runs 40 days per
+`EconomySystem` (`src/systems/economy_system.gd`) is the first real system. It caches each
+province's monthly tax, production and trade yield in packed arrays and refreshes one province
+when its development, owner or tax level changes; each month it only sums those per country into
+a ledger, applies the balance to the treasury, and borrows (or goes bankrupt) when the treasury
+goes negative. Every number comes from `data/common/economy.json`. UI reads it through
+`Game.economy()`.
+
+Performance today: 10 game years of ticks take ~0.4 s headless (most of it the yearly AI
+investment pass), i.e. a few ms per in-game month. Speed 5 runs 40 days per
 second, capped at 10 days per frame so a slow frame can't snowball.
 
 ## Map rendering (`src/map`)
@@ -80,9 +88,8 @@ second, capped at 10 days per frame so a slow frame can't snowball.
 
 ## Adding things later
 
-* **Economy:** an `EconomySystem` with per-province base values loaded from a new data file
-  (`data/map/province_stats.json` or scenario files), a "Development" map mode, and a section in
-  `ProvincePanel`.
+* **Economy:** done in v0.2 (see above). Trade nodes, goods and buildings will add new ledger
+  lines and yield arrays to `EconomySystem` or sit in their own systems that it reads.
 * **War:** `controller` on Province already separates occupation from ownership. Armies will be a
   `MilitarySystem` with units in arrays; pathfinding uses `Province.neighbors`.
 * **Naval:** sea zones need ids too. The id format reserves room (16-bit ids, 3,646 used).

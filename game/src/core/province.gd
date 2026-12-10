@@ -22,10 +22,15 @@ var lon: float
 var bbox: Rect2i
 var coastal: bool
 var neighbors: PackedInt32Array
+var terrain: int = 0      ## index into World.terrains
 
 # --- dynamic state ---
 var owner: int = NO_OWNER       ## country index or NO_OWNER
 var controller: int = NO_OWNER  ## who occupies it (differs from owner during wars)
+var culture: int = 0            ## index into World.cultures
+var religion: int = 0           ## index into World.religions
+var development: int = 1        ## economic weight of the province, 1..
+var population: float = 0.0     ## thousands of people
 
 
 func is_owned() -> bool:

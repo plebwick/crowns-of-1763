@@ -6,7 +6,7 @@ enum State { LOADING, MAIN_MENU, COUNTRY_SELECT, PLAYING }
 
 const SAVE_DIR := "user://saves/"
 const QUICKSAVE := "user://saves/quicksave.json"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 
 var state: State = State.LOADING
 var world: World
@@ -22,6 +22,9 @@ func load_world() -> bool:
 		return false
 	world.owner_changed.connect(func(pid: int, o: int, n: int) -> void:
 		Events.province_owner_changed.emit(pid, o, n))
+	world.province_changed.connect(func(pid: int) -> void: Events.province_changed.emit(pid))
+	world.treasury_changed.connect(func(ci: int) -> void: Events.treasury_changed.emit(ci))
+	world.country_bankrupt.connect(func(ci: int) -> void: Events.country_bankrupt.emit(ci))
 	simulation = Simulation.create_default(world)
 	Clock.reset(world)
 	Events.world_loaded.emit()
@@ -40,11 +43,13 @@ func reset_to_scenario() -> void:
 	simulation = Simulation.create_default(world)
 	Clock.reset(world)
 	player = -1
+	world.player = -1
 	Events.world_loaded.emit()
 
 
 func start_playing(country_index: int) -> void:
 	player = country_index
+	world.player = country_index
 	Events.player_changed.emit(player)
 	set_state(State.PLAYING)
 
@@ -58,16 +63,19 @@ func player_country() -> Country:
 func save_game(path := QUICKSAVE) -> Error:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	var owners := {}
+	var pstate := {}
 	for i in range(1, world.provinces.size()):
 		var p := world.provinces[i]
 		if p.owner != Province.NO_OWNER:
 			owners[p.key] = world.countries[p.owner].tag
+		pstate[p.key] = DataLoader.province_state(world, p)
 	var data := {
 		"version": SAVE_VERSION,
 		"scenario": scenario_path,
 		"date": world.date.to_iso(),
 		"player": world.countries[player].tag if player >= 0 else "",
 		"owners": owners,
+		"provinces": pstate,
 		"systems": simulation.save_state(),
 	}
 	var f := FileAccess.open(path, FileAccess.WRITE)
@@ -97,6 +105,11 @@ func load_game(path := QUICKSAVE) -> Error:
 		if pid and ci >= 0:
 			world.provinces[pid].owner = ci
 			world.provinces[pid].controller = ci
+	var pstate: Dictionary = data.get("provinces", {})
+	for key: String in pstate:
+		var pid: int = world.key_to_id.get(key, 0)
+		if pid:
+			DataLoader.apply_province_state(world, world.provinces[pid], pstate[key])
 	world.rebuild_country_index()
 	world.date = GameDate.parse(data["date"])
 	simulation = Simulation.create_default(world)
@@ -105,3 +118,7 @@ func load_game(path := QUICKSAVE) -> Error:
 	Events.world_loaded.emit()
 	start_playing(world.tag_to_index.get(data["player"], -1))
 	return OK
+
+
+func economy() -> EconomySystem:
+	return simulation.get_system(&"economy") as EconomySystem if simulation else null

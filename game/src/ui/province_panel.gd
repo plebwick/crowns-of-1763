@@ -1,13 +1,15 @@
 class_name ProvincePanel
 extends PanelContainer
-## Details of the selected province. Economy, buildings and armies will add
-## sections here later.
+## Details of the selected province: geography, people, development and what
+## it yields to its owner. The player can invest in development here.
 
 var world: World
 var _title: Label
 var _owner_swatch: ColorRect
 var _owner: Button
 var _body: Label
+var _economy: Label
+var _develop: Button
 var _province := 0
 
 
@@ -45,11 +47,24 @@ func _ready() -> void:
 	box.add_child(HSeparator.new())
 	_body = Label.new()
 	box.add_child(_body)
-	box.add_child(UiTheme.dim_label("Economy, buildings and armies arrive in later versions."))
+	box.add_child(HSeparator.new())
+	_economy = Label.new()
+	box.add_child(_economy)
+	_develop = Button.new()
+	_develop.focus_mode = Control.FOCUS_NONE
+	_develop.tooltip_text = "Invest in roads, workshops and farmland. Raises development by 1."
+	_develop.pressed.connect(_on_develop)
+	box.add_child(_develop)
 
 	Events.province_selected.connect(show_province)
 	Events.province_owner_changed.connect(func(pid: int, _o: int, _n: int) -> void:
 		if pid == _province: show_province(pid))
+	Events.province_changed.connect(func(pid: int) -> void:
+		if pid == _province and visible: show_province(pid))
+	Events.treasury_changed.connect(func(_ci: int) -> void:
+		if visible: show_province(_province))
+	Events.month_passed.connect(func(_d: GameDate) -> void:
+		if visible: show_province(_province))
 	hide()
 
 
@@ -67,11 +82,43 @@ func show_province(pid: int) -> void:
 	var capital_note := ""
 	if c and c.capital == pid:
 		capital_note = "Capital of %s\n" % c.name
-	_body.text = "%sArea: %s km²\nCoastal: %s\nBordering provinces: %d\nLocation: %.1f°%s, %.1f°%s" % [
-		capital_note, UiTheme.format_number(p.area_km2), "yes" if p.coastal else "no",
-		p.neighbors.size(), absf(p.lat), "N" if p.lat >= 0 else "S", absf(p.lon),
-		"E" if p.lon >= 0 else "W"]
+	var cul := world.cultures[p.culture]
+	var rel := world.religions[p.religion]
+	var cul_note := ""
+	var rel_note := ""
+	if c:
+		cul_note = "" if world.culture_accepted(c, p.culture) else "  (foreign)"
+		rel_note = "" if p.religion == c.religion else "  (not the state faith)"
+	_body.text = "%sTerrain: %s\nCulture: %s, %s%s\nReligion: %s%s\nPopulation: %s\nArea: %s km²%s" % [
+		capital_note, world.terrains[p.terrain].name, cul.name,
+		world.culture_groups.get(cul.group, cul.group), cul_note, rel.name, rel_note,
+		_format_population(p.population), UiTheme.format_number(p.area_km2),
+		"  ·  coastal" if p.coastal else ""]
+	var eco := Game.economy()
+	if c and eco:
+		var total := eco.yield_tax[pid] + eco.yield_production[pid] + eco.yield_trade[pid]
+		_economy.text = "Development: %d\nMonthly to %s: %.2f\n   taxes %.2f · production %.2f · trade %.2f" % [
+			p.development, c.name, total, eco.yield_tax[pid], eco.yield_production[pid], eco.yield_trade[pid]]
+	else:
+		_economy.text = "Development: %d\nNo one collects taxes here." % p.development
+	var mine := c != null and c.index == Game.player
+	_develop.visible = mine
+	if mine:
+		_develop.text = "Develop (%s %d)" % [eco.symbol, int(eco.develop_cost(pid))]
+		_develop.disabled = not eco.can_develop(Game.player, pid)
 	show()
+
+
+func _format_population(k: float) -> String:
+	if k >= 1000.0:
+		return "%.2f million" % (k / 1000.0)
+	if k >= 1.0:
+		return "%s" % UiTheme.format_number(int(round(k * 1000.0)))
+	return "fewer than 1,000"
+
+
+func _on_develop() -> void:
+	Game.economy().develop(Game.player, _province)
 
 
 func _on_owner_pressed() -> void:

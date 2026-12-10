@@ -10,6 +10,8 @@ uniform sampler2D id_map : filter_nearest, repeat_enable;
 uniform sampler2D color_lut : filter_nearest;
 uniform sampler2D owner_lut : filter_nearest;
 uniform sampler2D water_map : filter_linear, repeat_enable;
+uniform sampler2D relief_map : filter_linear, repeat_enable;
+uniform float relief_strength : hint_range(0.0, 2.0) = 1.1;
 uniform int lut_width = 256;
 
 uniform int hovered_id = -1;
@@ -67,6 +69,8 @@ void fragment() {
 		int own = owner_of(id);
 		float grain = hash(floor(uv / texel));
 		col *= 0.96 + 0.05 * grain;
+		float relief = texture(relief_map, uv).r;
+		col *= clamp(1.0 + (relief - 0.5) * relief_strength, 0.55, 1.25);
 
 		bool province_edge = false;
 		bool country_edge = false;
