@@ -1,0 +1,31 @@
+; Engine configuration file.
+; Godot 4.6
+
+config_version=5
+
+[application]
+
+config/name="Crowns of 1763"
+config/description="A grand strategy game set between the Peace of Paris and the Napoleonic era."
+config/version="0.1.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+
+[autoload]
+
+Events="*res://src/autoload/events.gd"
+Game="*res://src/autoload/game.gd"
+Clock="*res://src/autoload/clock.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.07, 0.11, 0.17, 1)
+textures/vram_compression/import_etc2_astc=true

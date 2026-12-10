@@ -1,0 +1,90 @@
+# Architecture
+
+Engine: **Godot 4.6, GDScript, GL Compatibility renderer** (runs on older GPUs; the game is 2D).
+
+## Principles
+
+1. **Data-driven.** Provinces, countries and the scenario are files in `game/data`. Nothing about
+   1763 is hard-coded in scripts, so new scenarios (say, 1789) or mods are data changes.
+2. **One source of truth.** `World` holds all game state. Changes go through its methods
+   (`World.set_owner`) so derived data (each country's province list) never goes stale.
+3. **Systems, not god objects.** Each mechanic (economy, population, diplomacy, war) is a
+   `GameSystem` with its own state and calendar hooks. Systems don't reach into each other.
+4. **Signals for decoupling.** The map and the UI listen to `Events`. Neither knows the other exists.
+5. **Scale.** The design targets ~4,000 provinces, ~150 countries and daily ticks at high speed.
+
+## Runtime structure
+
+```
+Main (scene root, src/main.gd)
+├── MapView (Node2D)        3 Sprite2Ds sharing one ShaderMaterial (east-west wrap)
+│   └── CountryLabels       country names, re-rasterised at screen size
+├── MapCamera (Camera2D)    zoom to cursor, drag/keys pan, wraps around the globe
+└── CanvasLayer → UiRoot    MainMenu, CountrySelect, TopBar, ProvincePanel,
+                            MapmodeBar, PauseMenu, HoverTooltip
+
+Autoloads
+  Events   global signal bus
+  Game     World + Simulation, game state machine, save/load
+  Clock    advances the date at speed 1-5 and ticks the Simulation
+```
+
+Flow: `LOADING → MAIN_MENU → COUNTRY_SELECT → PLAYING` (see `Game.State`).
+
+## Data model (`src/core`)
+
+| Class | Role |
+| --- | --- |
+| `World` | provinces (index = id, 0 unused), countries (index), lookups, date, the id map |
+| `Province` | static geography (name, area, neighbours, coastal) + owner/controller |
+| `Country` | tag, name, colour, government, capital, province list (maintained by World) |
+| `GameDate` | Gregorian calendar value with leap years, `advance_day()` returns month/year flags |
+| `DataLoader` | reads JSON/PNG into a World and applies a scenario |
+
+Runtime code refers to countries by **index** and provinces by **id** (ints). Files and saves
+refer to them by **tag** and **key** (strings) so they survive regenerating the map or reordering
+the country list.
+
+## Simulation (`src/systems`)
+
+```gdscript
+class_name EconomySystem extends GameSystem
+var treasury := PackedFloat64Array()        # per country index
+func get_id() -> StringName: return &"economy"
+func setup(w): super.setup(w); treasury.resize(w.countries.size())
+func on_month(date): ...                     # collect taxes
+func save_state() -> Dictionary: ...
+func load_state(d: Dictionary) -> void: ...
+```
+
+Register it in `Simulation.create_default()`; the order of `add()` calls is the tick order.
+Per-province or per-country state lives in packed arrays indexed by id/index: compact and fast
+to iterate. `RealmStatsSystem` is a working example. Save games store each system's
+`save_state()` under its id.
+
+Performance today: 10 game years of ticks take ~5 ms (headless test). Speed 5 runs 40 days per
+second, capped at 10 days per frame so a slow frame can't snowball.
+
+## Map rendering (`src/map`)
+
+* `data/map/provinces.png` stores a **province id per pixel** (red + green×256). It is loaded
+  once into an RG8 texture (8192×3621) and kept in RAM for picking.
+* The shader looks up each pixel's colour and owner in two small **lookup textures** (256 wide,
+  one texel per province). Changing a map mode or a province's owner rewrites a few texels, not
+  the 30-megapixel map.
+* Borders are computed in the shader by comparing ids **one screen pixel** apart, so they stay
+  crisp at every zoom. Country borders appear where the owner differs; province borders fade
+  out when zoomed far out.
+* Picking is a memory read: `World.province_at(pos)`.
+* Map modes are functions `Province → Color` in `MapModes`. Add a mode by adding a branch.
+
+## Adding things later
+
+* **Economy:** an `EconomySystem` with per-province base values loaded from a new data file
+  (`data/map/province_stats.json` or scenario files), a "Development" map mode, and a section in
+  `ProvincePanel`.
+* **War:** `controller` on Province already separates occupation from ownership. Armies will be a
+  `MilitarySystem` with units in arrays; pathfinding uses `Province.neighbors`.
+* **Naval:** sea zones need ids too. The id format reserves room (16-bit ids, 3,646 used).
+* **Events and decisions:** a data-driven event system reading `data/events/*.json` with
+  triggers and effects, evaluated monthly.
